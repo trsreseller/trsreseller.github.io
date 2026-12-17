@@ -48,12 +48,6 @@ const CACHE_VERSION = "v4";
 const STATS_CACHE_TIME =
     2 * 60 * 1000;
 
-const PROFILE_CACHE_TIME =
-    5 * 60 * 1000;
-
-const LOGO_CACHE_TIME =
-    30 * 60 * 1000;
-
 
 // =====================================================
 // CACHE KEYS
@@ -82,10 +76,6 @@ function getProfileCacheKey(uid) {
 
 }
 
-
-const LOGO_CACHE_KEY =
-    "trs_dashboard_logo_" +
-    CACHE_VERSION;
 
 
 // =====================================================
@@ -2418,174 +2408,6 @@ if (supportPopup) {
 
 }
 
-
-// =====================================================
-// LOAD WEBSITE LOGO
-// =====================================================
-
-async function loadDashboardLogo() {
-
-    const logo =
-        document.getElementById(
-            "dashboardLogo"
-        );
-
-
-    const logoText =
-        document.getElementById(
-            "dashboardLogoText"
-        );
-
-
-    if (!logo)
-        return;
-
-
-    // =================================================
-    // CACHE FIRST
-    // =================================================
-
-    const cachedLogo =
-        getCache(
-            LOGO_CACHE_KEY
-        );
-
-
-    if (
-        cachedLogo &&
-        cachedLogo.logo
-    ) {
-
-        const age =
-            Date.now() -
-            Number(
-                cachedLogo.time || 0
-            );
-
-
-        if (
-            age <
-            LOGO_CACHE_TIME
-        ) {
-
-            logo.src =
-                cachedLogo.logo;
-
-
-            logo.style.display =
-                "block";
-
-
-            if (logoText) {
-
-                logoText.style.display =
-                    "none";
-
-            }
-
-
-            return;
-
-        }
-
-    }
-
-
-    // =================================================
-    // FIREBASE
-    // =================================================
-
-    try {
-
-        const settingsRef =
-            doc(
-                db,
-                "settings",
-                "website"
-            );
-
-
-        const snapshot =
-            await getDoc(
-                settingsRef
-            );
-
-
-        if (
-            snapshot.exists() &&
-            snapshot.data().logo
-        ) {
-
-            const logoURL =
-                snapshot.data().logo;
-
-
-            logo.src =
-                logoURL;
-
-
-            logo.style.display =
-                "block";
-
-
-            if (logoText) {
-
-                logoText.style.display =
-                    "none";
-
-            }
-
-
-            setCache(
-                LOGO_CACHE_KEY,
-                {
-
-                    time:
-                        Date.now(),
-
-                    logo:
-                        logoURL
-
-                }
-            );
-
-        } else {
-
-            logo.style.display =
-                "none";
-
-
-            if (logoText) {
-
-                logoText.style.display =
-                    "block";
-
-            }
-
-        }
-
-    } catch (error) {
-
-        console.warn(
-            "Logo load error:",
-            error
-        );
-
-    }
-
-}
-
-
-// =====================================================
-// START LOGO LOAD
-// =====================================================
-
-loadDashboardLogo();
-
-
-// =====================================================
-// READY
-// =====================================================
 
 console.log(
     "TRS Reseller Dashboard Loaded - Ultra Fast Mode"
