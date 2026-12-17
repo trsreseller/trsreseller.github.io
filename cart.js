@@ -14,15 +14,38 @@ const wholesaleTotalText =
 
 
 // =====================================================
+// SAFE CART STORAGE
+// =====================================================
+
+function readCartStorage() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem("cart") || "[]");
+        return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === "object") : [];
+    } catch (error) {
+        console.warn("Invalid cart data was reset:", error);
+        try { localStorage.removeItem("cart"); } catch (_) {}
+        return [];
+    }
+}
+
+function saveCartStorage(cart) {
+    try {
+        localStorage.setItem("cart", JSON.stringify(Array.isArray(cart) ? cart : []));
+        return true;
+    } catch (error) {
+        console.error("Cart storage write failed:", error);
+        return false;
+    }
+}
+
+
+// =====================================================
 // LOAD CART
 // =====================================================
 
 function loadCart() {
 
-    let cart =
-        JSON.parse(
-            localStorage.getItem("cart")
-        ) || [];
+    let cart = readCartStorage();
 
 
     // =================================================
@@ -36,10 +59,7 @@ function loadCart() {
 
 
     // Save normalized cart
-    localStorage.setItem(
-        "cart",
-        JSON.stringify(cart)
-    );
+    saveCartStorage(cart);
 
 
     // =================================================
@@ -1301,10 +1321,7 @@ if (checkoutBtn) {
         "click",
         () => {
 
-            const cart =
-                JSON.parse(
-                    localStorage.getItem("cart")
-                ) || [];
+            const cart = readCartStorage();
 
 
             if (
