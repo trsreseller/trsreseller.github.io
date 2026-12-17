@@ -164,6 +164,15 @@ const imagePrev =
 const imageNext =
     document.getElementById("imageNext");
 
+
+// Graceful image fallback for deleted or inaccessible image URLs
+if (mainImage) {
+    mainImage.addEventListener("error", () => {
+        mainImage.removeAttribute("src");
+        mainImage.alt = "Product image unavailable";
+    });
+}
+
 // =====================================================
 // PRODUCT IMAGE DOWNLOAD
 // =====================================================
@@ -1629,17 +1638,11 @@ async function loadProduct() {
             !productSnap.exists()
         ) {
 
-            if (!cachedProduct) {
-
-                alert(
-                    "Product Not Found"
-                );
-
-                window.location.href =
-                    "/";
-
-            }
-
+            try { localStorage.removeItem(PRODUCT_CACHE_KEY); } catch {}
+            currentProduct = {};
+            if (productName) productName.innerText = "Product Not Found";
+            if (productDescription) productDescription.innerText = "This product is no longer available.";
+            [addCartBtn, orderBtn].forEach(button => { if (button) button.disabled = true; });
             return;
 
         }
@@ -1704,8 +1707,8 @@ function loadThumbnails() {
                 image;
 
 
-            thumb.alt =
-                "Product Image";
+            thumb.alt = "Product Image";
+            thumb.addEventListener("error", () => thumb.remove());
 
 
             if (
@@ -1761,10 +1764,11 @@ function updateMainImage() {
     }
 
 
-    mainImage.src =
-        productImages[
-            currentImageIndex
-        ];
+    if (currentImageIndex < 0 || currentImageIndex >= productImages.length) {
+        currentImageIndex = 0;
+    }
+
+    mainImage.src = productImages[currentImageIndex];
 
 
     document
