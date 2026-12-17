@@ -6,6 +6,7 @@
    ===================================================== */
 
 import { db } from "./firebase.js";
+import { requireAdminAccess } from "./admin-guard.js";
 
 import {
     collection,
@@ -17,6 +18,8 @@ import {
     serverTimestamp,
     writeBatch
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+await requireAdminAccess();
 
 
 // =====================================================
