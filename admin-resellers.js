@@ -2163,9 +2163,8 @@ function getBalance(
 
 
     if (
-        Number.isFinite(
-            wallet
-        )
+        Number.isFinite(wallet) &&
+        wallet >= 0
     ) {
 
         return wallet;
@@ -2178,9 +2177,8 @@ function getBalance(
 
 
     if (
-        Number.isFinite(
-            balance
-        )
+        Number.isFinite(balance) &&
+        balance >= 0
     ) {
 
         return balance;
