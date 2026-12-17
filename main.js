@@ -38,10 +38,10 @@ const prefersReducedMotion =
 
 if (isHomePage) {
     Promise.all([
-        import("./slider.js?v=3"),
+        import("./slider.js?v=4"),
         import("./modal.js?v=3"),
         import("./search.js?v=5"),
-        import("./home.js?v=5")
+        import("./home.js?v=6")
     ])
     .then(() => {
         console.log("Home Modules Loaded");
