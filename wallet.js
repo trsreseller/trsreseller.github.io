@@ -1431,6 +1431,9 @@ if (withdrawForm) {
                                 status:
                                     "Pending",
 
+                                totalWithdrawnOnRequest:
+                                    false,
+
                                 transactionId:
                                     "",
 
