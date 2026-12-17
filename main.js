@@ -132,45 +132,30 @@ function getGlobalSidebarHTML() {
 
 function getGlobalNavigationHTML() {
     return `
-        <nav class="bottom-nav">
+        <nav class="bottom-nav" aria-label="Main navigation">
 
-            <button
-                class="nav-item"
-                data-global-nav="home"
-                type="button">
-
-                <i class="fas fa-house"></i>
-                <span>Home</span>
-            </button>
-
-            <button
-                class="nav-item"
-                data-global-nav="category"
-                type="button">
-
+            <button class="nav-item" data-global-nav="category" type="button" aria-label="Categories">
                 <i class="fas fa-layer-group"></i>
                 <span>Category</span>
             </button>
 
-            <button
-                class="nav-item"
-                data-global-nav="cart"
-                type="button">
-
-                <i class="fas fa-cart-shopping"></i>
+            <button class="nav-item" data-global-nav="cart" type="button" aria-label="Shopping cart">
+                <i class="fas fa-bag-shopping"></i>
                 <span>Cart</span>
-
-                <span
-                    id="cartCountBadge"
-                    style="display:none;">
-                </span>
+                <span id="cartCountBadge" style="display:none;"></span>
             </button>
 
-            <button
-                class="nav-item"
-                data-global-nav="account"
-                type="button">
+            <button class="nav-item nav-home" data-global-nav="home" type="button" aria-label="Home">
+                <span class="home-icon-wrap"><i class="fas fa-house"></i></span>
+                <span>Home</span>
+            </button>
 
+            <button class="nav-item" data-global-nav="orders" type="button" aria-label="My orders">
+                <i class="fas fa-box-open"></i>
+                <span>Orders</span>
+            </button>
+
+            <button class="nav-item" data-global-nav="account" type="button" aria-label="Account">
                 <i class="fas fa-user"></i>
                 <span>Account</span>
             </button>
@@ -481,59 +466,47 @@ setupGlobalSidebarAccount();
 // =====================================================
 
 function setupGlobalNavigation() {
-    const navigation = document.querySelector(
-        ".bottom-nav"
-    );
-
+    const navigation = document.querySelector(".bottom-nav");
     if (!navigation) return;
 
-    const items = navigation.querySelectorAll(
-        ".nav-item"
-    );
+    const items = navigation.querySelectorAll(".nav-item");
+    items.forEach(item => item.classList.remove("active"));
 
-    items.forEach(item => {
-        item.classList.remove("active");
-    });
+    const activeKey = currentPath.includes("category")
+        ? "category"
+        : currentPath.includes("cart")
+            ? "cart"
+            : currentPath.includes("my-orders") || currentPath.includes("orders")
+                ? "orders"
+                : currentPath.includes("reseller") || currentPath.includes("wallet") || currentPath.includes("withdraw")
+                    ? "account"
+                    : isHomePage ? "home" : "";
 
-    if (isHomePage) {
-        items[0]?.classList.add("active");
-    } else if (currentPath.includes("category")) {
-        items[1]?.classList.add("active");
-    } else if (currentPath.includes("cart")) {
-        items[2]?.classList.add("active");
-    } else if (currentPath.includes("reseller")) {
-        items[3]?.classList.add("active");
+    if (activeKey) {
+        navigation.querySelector(`[data-global-nav="${activeKey}"]`)?.classList.add("active");
     }
 
-    items[0]?.addEventListener("click", event => {
+    navigation.addEventListener("click", event => {
+        const item = event.target.closest("[data-global-nav]");
+        if (!item) return;
+
         event.preventDefault();
+        const key = item.dataset.globalNav;
 
-        navigateWithTransition("index.html");
-    });
+        const destinations = {
+            home: "index.html",
+            category: "category.html",
+            cart: "cart.html",
+            orders: isResellerLoggedIn() ? "my-orders.html" : "reseller-login.html",
+            account: isResellerLoggedIn() ? "resellers.html" : "reseller-login.html"
+        };
 
-    items[1]?.addEventListener("click", event => {
-        event.preventDefault();
-
-        navigateWithTransition("category.html");
-    });
-
-    items[2]?.addEventListener("click", event => {
-        event.preventDefault();
-
-        navigateWithTransition("cart.html");
-    });
-
-    items[3]?.addEventListener("click", event => {
-        event.preventDefault();
-
-        navigateWithTransition(
-            isResellerLoggedIn()
-                ? "resellers.html"
-                : "reseller-login.html"
-        );
+        if (destinations[key]) {
+            item.classList.add("nav-tapped");
+            navigateWithTransition(destinations[key]);
+        }
     });
 }
-
 setupGlobalNavigation();
 
 
