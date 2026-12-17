@@ -28,7 +28,7 @@ await signInWithEmailAndPassword(auth,email,password);
 
 alert("✅ Login Successful");
 
-window.location.href="admin.html";
+window.location.href="/admin/";
 
 }catch(error){
 
