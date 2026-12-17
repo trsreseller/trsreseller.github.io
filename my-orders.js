@@ -313,9 +313,7 @@ function renderOrderCard(
 
     const total =
         getNumber(
-            order.customerTotal,
-            order.totalAmount,
-            order.total
+            order.customerTotal, order.grandTotal, order.totalAmount, order.total
         );
 
 
@@ -676,6 +674,8 @@ function getOrderProfit(
 
         order.profitTotal,
 
+        order.totalProfit,
+
         order.profit,
 
         order.resellerProfit,
@@ -887,22 +887,16 @@ function openOrderDetailsModal(
 
     const total =
         getNumber(
-            order.customerTotal,
-            order.totalAmount,
-            order.total
+            order.customerTotal, order.grandTotal, order.totalAmount, order.total
         );
 
 
     const productTotal =
-        getNumber(
-            order.productTotal
-        );
+        getNumber(order.productTotal, order.productsSubtotal, order.subtotal);
 
 
     const deliveryCharge =
-        getNumber(
-            order.deliveryCharge
-        );
+        getNumber(order.deliveryCharge, order.shippingCharge);
 
 
     if (detailsModalOrderId) {
@@ -963,7 +957,12 @@ function openOrderDetailsModal(
 
                 ${detailsItem(
                     "Delivery Area",
-                    order.deliveryArea
+                    order.deliveryArea || order.deliveryZone
+                )}
+
+                ${detailsItem(
+                    "District",
+                    order.customerDistrict || order.district
                 )}
 
             </div>
@@ -1006,8 +1005,12 @@ function openOrderDetailsModal(
 
                 ${detailsItem(
                     "Payment Status",
-                    order.paymentStatus ||
-                    "Pending"
+                    order.paymentStatus || "Pending"
+                )}
+
+                ${detailsItem(
+                    "Payment Provider",
+                    order.paymentProvider || order.paymentMethod
                 )}
 
             </div>
@@ -1080,6 +1083,11 @@ function openOrderDetailsModal(
                 ${detailsMoneyItem(
                     "Delivery Charge",
                     deliveryCharge
+                )}
+
+                ${detailsMoneyItem(
+                    "Payment Charge",
+                    getNumber(order.paymentCharge)
                 )}
 
 
@@ -1667,16 +1675,12 @@ function createInvoice(
 
 
     const delivery =
-        getNumber(
-            order.deliveryCharge
-        );
+        getNumber(order.deliveryCharge, order.shippingCharge);
 
 
     const total =
         getNumber(
-            order.customerTotal,
-            order.totalAmount,
-            order.total
+            order.customerTotal, order.grandTotal, order.totalAmount, order.total
         );
 
 
