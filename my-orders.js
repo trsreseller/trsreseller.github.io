@@ -481,6 +481,10 @@ function renderOrderCard(
             </div>
 
 
+            <div class="order-card-products">
+                ${products.length ? products.map(product => renderCompactProduct(product)).join("") : '<div class="order-products-empty">Product details are not available for this order.</div>'}
+            </div>
+
             <div class="order-profit-row">
 
                 <span>
@@ -573,6 +577,92 @@ function renderOrderCard(
 
 }
 
+
+/* =====================================================
+   ORDER PRODUCT DISPLAY HELPERS
+===================================================== */
+
+function getProductImage(product) {
+    const candidates = [
+        product.image, product.imageUrl, product.productImage,
+        product.img, product.thumbnail, product.photo,
+        Array.isArray(product.images) ? product.images[0] : ""
+    ];
+    const value = candidates.find(item => typeof item === "string" && item.trim());
+    if (!value) return "";
+    const url = value.trim();
+    return /^(https?:\\/\\/|data:image\\/)/i.test(url) ? url : "";
+}
+
+function getProductVariants(product) {
+    const values = [];
+    const add = (label, value) => {
+        if (value === undefined || value === null || String(value).trim() === "") return;
+        const item = { label: String(label || "Variant"), value: String(value) };
+        if (!values.some(x => x.label === item.label && x.value === item.value)) values.push(item);
+    };
+
+    [product.variants, product.selectedVariants, product.options, product.selectedOptions].forEach(list => {
+        if (Array.isArray(list)) list.forEach(option => {
+            if (option && typeof option === "object") {
+                add(option.title || option.label || option.name || option.optionName || "Variant",
+                    option.value || option.selectedValue || option.optionValue || option.selected || option.text);
+            } else add("Variant", option);
+        });
+        else if (list && typeof list === "object") Object.entries(list).forEach(([key, value]) => add(key, value));
+    });
+
+    add("Size", product.selectedSize || product.size);
+    add("Color", product.selectedColor || product.color);
+    add("Variant", product.variantName || product.variant || product.variantValue);
+    return values;
+}
+
+function getProductName(product) {
+    return product.productName || product.name || product.title || product.productTitle || "Product";
+}
+
+function getProductPrice(product) {
+    return getNumber(product.sellingPrice, product.sellPrice, product.price, product.salePrice, product.customerPrice, product.unitPrice);
+}
+
+function renderCompactProduct(product) {
+    const image = getProductImage(product);
+    const qty = getNumber(product.qty, product.quantity, 1);
+    const variants = getProductVariants(product);
+    return `
+        <div class="order-product-preview">
+            ${image ? `<img src="${escapeAttribute(image)}" alt="${escapeAttribute(getProductName(product))}" loading="lazy" onerror="this.style.display='none'">` : '<div class="order-product-placeholder"><i class="fas fa-box"></i></div>'}
+            <div class="order-product-preview-info">
+                <strong>${escapeHTML(getProductName(product))}</strong>
+                <span>Qty: ${qty} × ৳${formatMoney(getProductPrice(product))}</span>
+                ${variants.length ? `<small>${variants.map(v => `${escapeHTML(v.label)}: ${escapeHTML(v.value)}`).join(" · ")}</small>` : ""}
+            </div>
+            <b>৳${formatMoney(getProductPrice(product) * qty)}</b>
+        </div>
+    `;
+}
+
+function renderDetailedProduct(product) {
+    const image = getProductImage(product);
+    const qty = getNumber(product.qty, product.quantity, 1);
+    const price = getProductPrice(product);
+    const variants = getProductVariants(product);
+    const sku = product.sku || product.productSku || product.SKU || "";
+    return `
+        <article class="details-product details-product-rich">
+            ${image ? `<img class="details-product-image" src="${escapeAttribute(image)}" alt="${escapeAttribute(getProductName(product))}" loading="lazy" onerror="this.style.display='none'">` : '<div class="details-product-image details-product-image-empty"><i class="fas fa-box"></i></div>'}
+            <div class="details-product-info">
+                <strong>${escapeHTML(getProductName(product))}</strong>
+                ${sku ? `<span>SKU: ${escapeHTML(sku)}</span>` : ""}
+                <span>Quantity: ${qty} × ৳${formatMoney(price)}</span>
+                ${variants.length ? `<div class="details-product-variants">${variants.map(v => `<span><b>${escapeHTML(v.label)}:</b> ${escapeHTML(v.value)}</span>`).join("")}</div>` : '<span class="details-no-variant">No variant selected</span>'}
+                ${product.note ? `<span>Note: ${escapeHTML(product.note)}</span>` : ""}
+            </div>
+            <b class="details-product-line-total">৳${formatMoney(price * qty)}</b>
+        </article>
+    `;
+}
 
 /* =====================================================
    PROFIT
@@ -945,59 +1035,7 @@ function openOrderDetailsModal(
                         .map(
                             product => {
 
-                                const qty =
-                                    getNumber(
-                                        product.qty,
-                                        product.quantity,
-                                        1
-                                    );
-
-
-                                const price =
-                                    getNumber(
-                                        product.sellingPrice,
-                                        product.price,
-                                        product.salePrice
-                                    );
-
-
-                                const lineTotal =
-                                    price *
-                                    qty;
-
-
-                                return `
-
-                                    <div
-                                        class="details-product"
-                                    >
-
-                                        <div>
-
-                                            <strong>
-                                                ${escapeHTML(
-                                                    product.productName ||
-                                                    product.name ||
-                                                    "Product"
-                                                )}
-                                            </strong>
-
-                                            <span>
-                                                Qty: ${qty}
-                                            </span>
-
-                                        </div>
-
-
-                                        <strong>
-                                            ৳${formatMoney(
-                                                lineTotal
-                                            )}
-                                        </strong>
-
-                                    </div>
-
-                                `;
+                                return renderDetailedProduct(product);
 
                             }
                         )
