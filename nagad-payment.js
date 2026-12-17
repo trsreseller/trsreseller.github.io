@@ -518,7 +518,7 @@ if (verifyBtn) {
 
 
                 window.location.href =
-                    "/resellers/";
+                    "/my-orders/";
 
 
             } catch (error) {
