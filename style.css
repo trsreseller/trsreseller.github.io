@@ -6836,7 +6836,7 @@ body,
 .bottom-nav .nav-item > i{
     display:block;
     margin:0 !important;
-    font-size:19px !important;
+    font-size:23px !important;
     line-height:1 !important;
     transition:transform .28s cubic-bezier(.2,.8,.2,1),color .25s ease !important;
 }
@@ -6878,7 +6878,7 @@ body,
     transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,background .3s ease;
 }
 .bottom-nav .nav-home .home-icon-wrap i{
-    font-size:22px !important;
+    font-size:27px !important;
     color:#fff !important;
     margin:0 !important;
 }
@@ -6928,7 +6928,7 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(5){animation-delay:180ms !im
 }
 @media(max-width:380px){
     .bottom-nav{left:8px !important;right:8px !important;height:70px !important;border-radius:21px !important}
-    .bottom-nav .nav-item > i{font-size:17px !important}
+    .bottom-nav .nav-item > i{font-size:21px !important}
     .bottom-nav .nav-item > span:not(#cartCountBadge){font-size:9px !important}
     .bottom-nav .nav-home .home-icon-wrap{width:53px;height:53px}
 }
