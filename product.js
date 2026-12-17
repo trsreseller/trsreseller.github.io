@@ -1938,6 +1938,11 @@ function loadVariants(
     variants.forEach(
         variant => {
 
+            const attributes = Array.isArray(variant.attributes)
+                ? variant.attributes
+                : [];
+            if (attributes.length === 0) return;
+
             const group =
                 document.createElement(
                     "div"
@@ -1974,12 +1979,7 @@ function loadVariants(
                 "variant-options";
 
 
-            const attributes =
-                Array.isArray(
-                    variant.attributes
-                )
-                    ? variant.attributes
-                    : [];
+
 
 
             attributes.forEach(
@@ -2144,7 +2144,7 @@ function areAllVariantsSelected() {
             );
 
 
-        if (!selected) {
+        if (!selected && group.querySelectorAll(".variant-option").length > 0) {
 
             return false;
 
@@ -2478,7 +2478,7 @@ function validateOrder() {
 
 
     if (
-        !qty ||
+        !Number.isInteger(qty) ||
         qty < 1
     ) {
 
@@ -2514,9 +2514,20 @@ function validateOrder() {
     }
 
 
-    const totalAdminPrice =
-        getTotalAdminPrice();
+    const totalAdminPrice = getTotalAdminPrice();
+    const stockValue = Number(currentProduct.stock);
+    const hasStockLimit = currentProduct.stock !== undefined && currentProduct.stock !== null && currentProduct.stock !== "" && Number.isFinite(stockValue);
 
+    if (hasStockLimit && stockValue <= 0) {
+        alert("This product is currently out of stock.");
+        return false;
+    }
+
+    if (hasStockLimit && qty > stockValue) {
+        alert("Only " + stockValue + " pieces are available in stock.");
+        qtyInput?.focus();
+        return false;
+    }
 
     if (
         sellingPrice <
@@ -2562,11 +2573,6 @@ function createOrderItem() {
         Number(
             sellingPriceInput.value
         );
-
-
-    const profit =
-        sellingPrice -
-        totalAdminPrice;
 
 
     const selectedVariants =
