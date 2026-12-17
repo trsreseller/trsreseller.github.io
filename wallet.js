@@ -432,43 +432,17 @@ async function loadWallet() {
      * wallets.balance
      */
 
-    let balance = 0;
+    const rawBalance =
+        resellerData.wallet ??
+        resellerData.balance ??
+        walletDataFromFirestore.balance ??
+        0;
 
+    const balance =
+        Number(rawBalance);
 
-    if (
-        resellerData.wallet !== undefined &&
-        resellerData.wallet !== null
-    ) {
-
-        balance =
-            Number(
-                resellerData.wallet
-            ) || 0;
-
-    }
-
-    else if (
-        resellerData.balance !== undefined &&
-        resellerData.balance !== null
-    ) {
-
-        balance =
-            Number(
-                resellerData.balance
-            ) || 0;
-
-    }
-
-    else if (
-        walletDataFromFirestore.balance !== undefined &&
-        walletDataFromFirestore.balance !== null
-    ) {
-
-        balance =
-            Number(
-                walletDataFromFirestore.balance
-            ) || 0;
-
+    if (!Number.isFinite(balance) || balance < 0) {
+        throw new Error("Wallet balance data is invalid.");
     }
 
 
@@ -637,7 +611,7 @@ async function loadWithdrawRequests() {
                         fallbackError
                     );
 
-                    return [];
+                    throw fallbackError;
 
                 }
 
@@ -733,12 +707,12 @@ async function loadWalletTransactionsData() {
 
             } catch (error) {
 
-                console.warn(
-                    "Wallet transaction load warning:",
+                console.error(
+                    "Wallet transaction load failed:",
                     error
                 );
 
-                return [];
+                throw error;
 
             } finally {
 
@@ -1329,25 +1303,20 @@ if (withdrawForm) {
                         let currentBalance = 0;
 
 
+                        const rawCurrentBalance =
+                            resellerData.wallet ??
+                            resellerData.balance ??
+                            walletSnapshot.data()?.balance ??
+                            0;
+
+                        currentBalance =
+                            Number(rawCurrentBalance);
+
                         if (
-                            resellerData.wallet !== undefined &&
-                            resellerData.wallet !== null
+                            !Number.isFinite(currentBalance) ||
+                            currentBalance < 0
                         ) {
-
-                            currentBalance =
-                                Number(
-                                    resellerData.wallet
-                                ) || 0;
-
-                        }
-
-                        else {
-
-                            currentBalance =
-                                Number(
-                                    resellerData.balance || 0
-                                );
-
+                            throw new Error("INVALID_BALANCE");
                         }
 
 
@@ -1371,17 +1340,15 @@ if (withdrawForm) {
                          * Deduct from reseller
                          */
 
+                        const newBalance =
+                            Math.round((currentBalance - amount) * 100) / 100;
+
                         transaction.update(
                             resellerRef,
                             {
-
-                                wallet:
-                                    currentBalance -
-                                    amount,
-
-                                updatedAt:
-                                    Timestamp.now()
-
+                                wallet: newBalance,
+                                balance: newBalance,
+                                updatedAt: Timestamp.now()
                             }
                         );
 
@@ -1417,8 +1384,7 @@ if (withdrawForm) {
                                         oldWallet.totalWithdrawn ??
                                         resellerData.totalWithdrawn ??
                                         0
-                                    ) +
-                                    amount,
+                                    ),
 
                                 updatedAt:
                                     Timestamp.now()
@@ -1548,6 +1514,17 @@ if (withdrawForm) {
 
                     showWithdrawMessage(
                         "Reseller account পাওয়া যায়নি।",
+                        "error"
+                    );
+
+                }
+
+                else if (
+                    error.message === "INVALID_BALANCE"
+                ) {
+
+                    showWithdrawMessage(
+                        "Wallet balance সঠিক নয়। Support-এর সাথে যোগাযোগ করুন।",
                         "error"
                     );
 
@@ -1733,15 +1710,18 @@ function renderHistoryItem(
     index
 ) {
 
-    const status =
-        request.status ||
-        "Pending";
+    const rawStatus =
+        String(request.status || "Pending").trim();
 
+    const status =
+        rawStatus.toLowerCase() === "complete" ||
+        rawStatus.toLowerCase() === "completed"
+            ? "Approved"
+            : rawStatus.charAt(0).toUpperCase() +
+              rawStatus.slice(1).toLowerCase();
 
     const statusClass =
-        String(
-            status
-        ).toLowerCase();
+        status.toLowerCase();
 
 
     const account =
