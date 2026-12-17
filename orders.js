@@ -267,7 +267,7 @@ onAuthStateChanged(
                 false;
 
             window.location.replace(
-                "admin-login.html"
+                "/admin-login/"
             );
 
             return;
@@ -320,7 +320,7 @@ onAuthStateChanged(
 
 
             window.location.replace(
-                "admin-login.html"
+                "/admin-login/"
             );
 
             return;
