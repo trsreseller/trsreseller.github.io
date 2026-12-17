@@ -41,7 +41,7 @@ if (isHomePage) {
         import("./slider.js?v=4"),
         import("./modal.js?v=3"),
         import("./search.js?v=5"),
-        import("./home.js?v=7")
+        import("./home.js?v=8")
     ])
     .then(() => {
         console.log("Home Modules Loaded");
