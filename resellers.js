@@ -43,7 +43,7 @@ let authInitialized = false;
 // CACHE SETTINGS
 // =====================================================
 
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 
 const STATS_CACHE_TIME =
     2 * 60 * 1000;
@@ -289,6 +289,10 @@ function renderCachedDashboard(uid) {
             statsCache.data.totalProfit || 0,
             statsCache.data.todayProfit || 0,
             statsCache.data.monthProfit || 0
+        );
+
+        renderRecentOrders(
+            statsCache.data.recentOrders || []
         );
 
     }
@@ -646,10 +650,10 @@ function updateWallet(reseller) {
 
 
     const balance =
-        Number(
-            reseller.wallet ??
-            reseller.balance ??
-            0
+        getNumber(
+            reseller.wallet,
+            reseller.balance,
+            reseller.walletBalance
         );
 
 
@@ -1045,144 +1049,92 @@ async function refreshOrderStatistics(uid) {
 function calculateStatistics(orders) {
 
     let totalOrders = 0;
-
     let totalSales = 0;
-
     let totalProfit = 0;
-
     let todayProfit = 0;
-
     let monthProfit = 0;
 
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const now =
-        new Date();
+    orders.forEach(order => {
+        totalOrders++;
 
-
-    const todayStart =
-        new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            now.getDate()
+        // Checkout saves productsSubtotal, grandTotal and totalProfit.
+        // Keep legacy field fallbacks for older orders.
+        const sales = getNumber(
+            order.productsSubtotal,
+            order.productTotal,
+            order.subtotal,
+            order.grandTotal,
+            order.customerTotal,
+            order.totalAmount,
+            order.total,
+            order.salePrice,
+            order.price,
+            order.amount
         );
 
-
-    const monthStart =
-        new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            1
+        const profit = getNumber(
+            order.totalProfit,
+            order.profitTotal,
+            order.profit,
+            order.resellerProfit,
+            order.earning,
+            order.commission,
+            order.resellerCommission
         );
 
+        totalSales += sales;
+        totalProfit += profit;
 
-    orders.forEach(
-        (order) => {
+        const orderDate = getOrderDate(order);
+        if (!orderDate) return;
 
-            totalOrders++;
+        if (orderDate >= todayStart) todayProfit += profit;
+        if (orderDate >= monthStart) monthProfit += profit;
+    });
 
+    const recentOrders = [...orders]
+        .sort((a, b) => {
+            const dateA = getOrderDate(a)?.getTime() || 0;
+            const dateB = getOrderDate(b)?.getTime() || 0;
+            return dateB - dateA;
+        })
+        .slice(0, 5)
+        .map(order => {
+            const products = Array.isArray(order.products) ? order.products : [];
+            const productCount = products.reduce((sum, product) => {
+                return sum + getNumber(product.qty, product.quantity, 1);
+            }, 0);
+            const date = getOrderDate(order);
 
-            // =================================================
-            // SALES
-            // =================================================
-
-            const sales =
-                getNumber(
+            return {
+                id: String(order.id || ""),
+                orderId: String(order.orderId || order.customOrderId || ""),
+                status: String(order.status || "Pending"),
+                createdAt: date ? date.toISOString() : "",
+                total: getNumber(
+                    order.grandTotal,
+                    order.customerTotal,
                     order.totalAmount,
                     order.total,
-                    order.salePrice,
-                    order.price,
-                    order.amount
-                );
-
-
-            totalSales +=
-                sales;
-
-
-            // =================================================
-            // PROFIT
-            // =================================================
-
-            const profit =
-                getNumber(
-                    order.profit,
-                    order.resellerProfit,
-                    order.earning,
-                    order.commission,
-                    order.resellerCommission
-                );
-
-
-            totalProfit +=
-                profit;
-
-
-            // =================================================
-            // DATE
-            // =================================================
-
-            const orderDate =
-                getOrderDate(
-                    order
-                );
-
-
-            if (!orderDate)
-                return;
-
-
-            // =================================================
-            // TODAY
-            // =================================================
-
-            if (
-                orderDate >=
-                todayStart
-            ) {
-
-                todayProfit +=
-                    profit;
-
-            }
-
-
-            // =================================================
-            // MONTH
-            // =================================================
-
-            if (
-                orderDate >=
-                monthStart
-            ) {
-
-                monthProfit +=
-                    profit;
-
-            }
-
-        }
-    );
-
+                    order.productsSubtotal,
+                    order.productTotal
+                ),
+                productCount
+            };
+        });
 
     const statistics = {
-
-        totalOrders:
-            totalOrders,
-
-        totalSales:
-            totalSales,
-
-        totalProfit:
-            totalProfit,
-
-        todayProfit:
-            todayProfit,
-
-        monthProfit:
-            monthProfit
-
+        totalOrders,
+        totalSales,
+        totalProfit,
+        todayProfit,
+        monthProfit,
+        recentOrders
     };
-
 
     updateStatistics(
         totalOrders,
@@ -1192,11 +1144,78 @@ function calculateStatistics(orders) {
         monthProfit
     );
 
+    renderRecentOrders(recentOrders);
 
     return statistics;
-
 }
 
+
+// =====================================================
+// SAFE TEXT + RECENT ORDERS
+// =====================================================
+
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+function renderRecentOrders(orders) {
+    const container = document.getElementById("recentOrdersList");
+    if (!container) return;
+
+    if (!Array.isArray(orders) || orders.length === 0) {
+        container.innerHTML = `
+            <div class="recent-empty-state">
+                <span class="recent-empty-icon"><i class="fas fa-box-open"></i></span>
+                <strong>No Orders Yet</strong>
+                <p>Your submitted orders will appear here.</p>
+                <a href="index.html">Explore Products</a>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = orders.map(order => {
+        const status = String(order.status || "Pending");
+        const statusClass = status.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const date = order.createdAt
+            ? new Date(order.createdAt).toLocaleString("en-BD", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            })
+            : "Date unavailable";
+        const displayId = order.orderId
+            ? "#" + escapeHTML(order.orderId)
+            : order.id
+                ? "#" + escapeHTML(order.id.slice(0, 10))
+                : "Order ID pending";
+
+        return `
+            <article class="recent-order-item">
+                <div class="recent-order-main">
+                    <div class="recent-order-icon"><i class="fas fa-receipt"></i></div>
+                    <div class="recent-order-info">
+                        <strong>${displayId}</strong>
+                        <span>${escapeHTML(date)}</span>
+                        <small>${getNumber(order.productCount)} item(s)</small>
+                    </div>
+                </div>
+                <div class="recent-order-side">
+                    <strong>৳${formatMoney(order.total)}</strong>
+                    <span class="recent-order-status status-${statusClass}">${escapeHTML(status)}</span>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
 
 // =====================================================
 // UPDATE STATISTICS
@@ -1209,6 +1228,20 @@ function updateStatistics(
     todayProfit,
     monthProfit
 ) {
+
+    const reportValues = {
+        reportTotalOrders: totalOrders,
+        reportTotalSales: "৳" + formatMoney(totalSales),
+        reportTotalProfit: "৳" + formatMoney(totalProfit),
+        reportTodayProfit: "৳" + formatMoney(todayProfit),
+        reportMonthProfit: "৳" + formatMoney(monthProfit)
+    };
+
+    Object.entries(reportValues).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+    });
+
 
     const totalOrdersElement =
         document.getElementById(
@@ -2237,19 +2270,30 @@ const reportsBtn =
     );
 
 
-if (reportsBtn) {
+const dashboardReportPanel =
+    document.getElementById("dashboardReportPanel");
 
-    reportsBtn.addEventListener(
-        "click",
-        () => {
+const closeDashboardReport =
+    document.getElementById("closeDashboardReport");
 
-            alert(
-                "Analytics Coming Soon"
-            );
+if (reportsBtn && dashboardReportPanel) {
+    reportsBtn.addEventListener("click", () => {
+        const isOpen = !dashboardReportPanel.hidden;
+        dashboardReportPanel.hidden = isOpen;
 
+        if (!isOpen) {
+            dashboardReportPanel.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                block: "center"
+            });
         }
-    );
+    });
+}
 
+if (closeDashboardReport && dashboardReportPanel) {
+    closeDashboardReport.addEventListener("click", () => {
+        dashboardReportPanel.hidden = true;
+    });
 }
 
 
