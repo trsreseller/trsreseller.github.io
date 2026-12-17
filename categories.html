@@ -267,22 +267,6 @@ toggleBtn.classList.toggle("rotate");
 };
 
 
-/* Logout */
-
-document
-.getElementById("logoutBtn")
-.addEventListener("click", function(){
-
-if(confirm("Are you sure you want to logout?")){
-
-localStorage.removeItem("adminLoggedIn");
-
-window.location.href="admin-login.html";
-
-}
-
-});
-
 </script>
 
 </body>
