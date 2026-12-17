@@ -2,7 +2,9 @@ import { db, auth } from "./firebase.js";
 
 import {
     collection,
-    addDoc
+    addDoc,
+    doc,
+    getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 
@@ -334,6 +336,18 @@ if (verifyBtn) {
 
             try {
 
+                const user = auth.currentUser;
+                const pendingOwner = pendingOrder.resellerId || pendingOrder.uid || pendingOrder.resellerUID || "";
+                if (!user || pendingOwner !== user.uid) {
+                    throw new Error("এই pending payment আপনার logged-in reseller account-এর নয়। আবার Checkout থেকে শুরু করুন।");
+                }
+
+                const profileSnapshot = await getDoc(doc(db, "resellers", user.uid));
+                if (!profileSnapshot.exists() ||
+                    String(profileSnapshot.data()?.status || "").trim().toLowerCase() !== "approved") {
+                    throw new Error("আপনার reseller account approved/active নয়।");
+                }
+
                 const financials =
                     calculateOrderFinancials(
                         pendingOrder
@@ -384,24 +398,11 @@ if (verifyBtn) {
 
                     /* USER / RESELLER */
 
-                    uid:
-                        pendingOrder.uid ||
-                        pendingOrder.resellerId ||
-                        pendingOrder.resellerUID ||
-                        auth.currentUser?.uid ||
-                        "",
+                    uid: user.uid,
 
-                    resellerId:
-                        pendingOrder.resellerId ||
-                        pendingOrder.uid ||
-                        auth.currentUser?.uid ||
-                        "",
+                    resellerId: user.uid,
 
-                    resellerUID:
-                        pendingOrder.resellerUID ||
-                        pendingOrder.uid ||
-                        auth.currentUser?.uid ||
-                        "",
+                    resellerUID: user.uid,
 
 
                     /* CUSTOMER */
