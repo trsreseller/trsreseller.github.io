@@ -1304,3 +1304,90 @@ body.modal-open {
  .details-product-rich{flex-wrap:wrap}
  .details-product-line-total{margin-left:75px}
 }
+
+
+/* Compact order rows — match the Reseller Dashboard recent orders */
+#orderList { gap: 0; }
+.order-summary-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 34px 14px 8px;
+    background: #fff;
+    border: 1px solid #edf1f7;
+    border-radius: 0;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+}
+.order-summary-card:first-child { border-radius: 16px 16px 0 0; }
+.order-summary-card:last-child { border-radius: 0 0 16px 16px; }
+.order-summary-card:only-child { border-radius: 16px; }
+.order-summary-card + .order-summary-card { border-top: 0; }
+.order-summary-card:hover { background: #f8faff; }
+.order-summary-card:active { transform: scale(.995); }
+.order-summary-card:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+.order-summary-card .recent-order-main,
+.order-summary-card .recent-order-side {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 11px;
+}
+.order-summary-card .recent-order-main { flex: 1; }
+.order-summary-card .recent-order-icon {
+    width: 42px; height: 42px; flex: 0 0 42px;
+    display: grid; place-items: center; border-radius: 13px;
+    background: #eaf1ff; color: #2563eb; font-size: 17px;
+}
+.order-summary-card .recent-order-info {
+    display: flex; flex-direction: column; min-width: 0; gap: 3px;
+}
+.order-summary-card .recent-order-info strong {
+    color: #172033; font-size: 13px; overflow-wrap: anywhere;
+}
+.order-summary-card .recent-order-info span,
+.order-summary-card .recent-order-info small {
+    color: #7b8497; font-size: 11px; line-height: 1.35;
+}
+.order-summary-card .recent-order-side {
+    flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0;
+}
+.order-summary-card .recent-order-side > strong {
+    color: #2563eb; font-size: 13px; white-space: nowrap;
+}
+.order-summary-card .recent-order-status {
+    display: inline-flex; align-items: center; padding: 5px 9px;
+    border-radius: 30px; background: #eff6ff; color: #1d4ed8;
+    font-size: 10px; font-weight: 700; white-space: nowrap;
+}
+.order-summary-card .recent-order-status.status-delivered,
+.order-summary-card .recent-order-status.status-completed { background: #dcfce7; color: #15803d; }
+.order-summary-card .recent-order-status.status-cancelled,
+.order-summary-card .recent-order-status.status-canceled,
+.order-summary-card .recent-order-status.status-rejected { background: #fee2e2; color: #b91c1c; }
+.order-summary-card .recent-order-status.status-processing,
+.order-summary-card .recent-order-status.status-shipped { background: #fef3c7; color: #b45309; }
+.order-summary-hint {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    color: #a0aabc; font-size: 11px;
+}
+.order-modal-actions .order-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.order-modal-actions .order-action-btn { flex: 1 1 145px; }
+@media (max-width: 600px) {
+    .order-summary-card { gap: 8px; padding: 12px 28px 12px 5px; }
+    .order-summary-card .recent-order-main,
+    .order-summary-card .recent-order-side { gap: 8px; }
+    .order-summary-card .recent-order-icon { width: 36px; height: 36px; flex-basis: 36px; border-radius: 11px; }
+    .order-summary-card .recent-order-info strong { font-size: 12px; }
+    .order-summary-card .recent-order-info span,
+    .order-summary-card .recent-order-info small { font-size: 10px; }
+    .order-summary-card .recent-order-side > strong { font-size: 12px; }
+}
+@media (max-width: 380px) {
+    .order-summary-card .recent-order-icon { display: none; }
+    .order-summary-card .recent-order-side { max-width: 112px; }
+}
