@@ -12,6 +12,11 @@ import {
 
 import { auth, db } from "./firebase.js";
 
+// Optional admin email notification settings.
+const EMAILJS_SERVICE_ID = "service_i30nr3z";
+const EMAILJS_TEMPLATE_ID = "template_bfmz726";
+const EMAILJS_PUBLIC_KEY = "oTPCEQx5W6eVWTRRA";
+
 
 // =====================================================
 // DOM ELEMENTS
