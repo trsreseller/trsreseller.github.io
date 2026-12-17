@@ -1524,6 +1524,17 @@ function renderProduct(
             }
         }))];
 
+    if (productImageDownloadBtn) {
+        productImageDownloadBtn.style.display = productImages.length ? "inline-flex" : "none";
+    }
+
+    if (qtyInput) {
+        const stock = Number(product.stock);
+        const hasStock = product.stock !== undefined && product.stock !== null && product.stock !== "" && Number.isFinite(stock);
+        if (hasStock) qtyInput.max = String(Math.max(0, stock));
+        else qtyInput.removeAttribute("max");
+    }
+
 
     currentImageIndex =
         0;
@@ -2684,13 +2695,13 @@ if (addCartBtn) {
             );
 
 
-            localStorage.setItem(
-                "cart",
-                JSON.stringify(
-                    cart
-                )
-            );
-
+            try {
+                localStorage.setItem("cart", JSON.stringify(cart));
+            } catch (error) {
+                console.error("Unable to save cart:", error);
+                alert("Unable to save your cart. Please free some device storage and try again.");
+                return;
+            }
 
             alert(
                 "✅ Product Added To Cart"
@@ -2728,13 +2739,13 @@ if (orderBtn) {
                 createOrderItem();
 
 
-            localStorage.setItem(
-                "cart",
-                JSON.stringify([
-                    item
-                ])
-            );
-
+            try {
+                localStorage.setItem("cart", JSON.stringify([item]));
+            } catch (error) {
+                console.error("Unable to save order item:", error);
+                alert("Unable to continue. Please check your device storage and try again.");
+                return;
+            }
 
             window.location.href =
                 "/checkout/";
