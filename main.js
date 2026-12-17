@@ -283,18 +283,18 @@ function loadGlobalSidebarContent() {
             <span>Home</span>
         </a>
 
-        <a href="category.html" class="sidebar-menu-item">
+        <a href="/category/" class="sidebar-menu-item">
             <i class="fas fa-layer-group"></i>
             <span>Categories</span>
         </a>
 
-        <a href="cart.html" class="sidebar-menu-item">
+        <a href="/cart/" class="sidebar-menu-item">
             <i class="fas fa-cart-shopping"></i>
             <span>Cart</span>
         </a>
 
         <a
-            href="resellers.html"
+            href="/resellers/"
             id="globalResellerMenu"
             class="sidebar-menu-item">
 
@@ -302,12 +302,12 @@ function loadGlobalSidebarContent() {
             <span>My Account</span>
         </a>
 
-        <a href="wishlist.html" class="sidebar-menu-item">
+        <a href="/wishlist/" class="sidebar-menu-item">
             <i class="fas fa-heart"></i>
             <span>Wishlist</span>
         </a>
 
-        <a href="my-orders.html" class="sidebar-menu-item">
+        <a href="/my-orders/" class="sidebar-menu-item">
             <i class="fas fa-box"></i>
             <span>My Orders</span>
         </a>
@@ -346,7 +346,7 @@ function setupGlobalLoginButton() {
                 event.preventDefault();
 
                 navigateWithTransition(
-                    "reseller-login.html"
+                    "/reseller-login/"
                 );
             };
         }
@@ -455,8 +455,8 @@ function setupGlobalSidebarAccount() {
 
         navigateWithTransition(
             isResellerLoggedIn()
-                ? "resellers.html"
-                : "reseller-login.html"
+                ? "/resellers/"
+                : "/reseller-login/"
         );
     });
 }
@@ -498,10 +498,10 @@ function setupGlobalNavigation() {
 
         const destinations = {
             home: "/home/",
-            category: "category.html",
-            cart: "cart.html",
-            orders: isResellerLoggedIn() ? "my-orders.html" : "reseller-login.html",
-            account: isResellerLoggedIn() ? "resellers.html" : "reseller-login.html"
+            category: "/category/",
+            cart: "/cart/",
+            orders: isResellerLoggedIn() ? "/my-orders/" : "/reseller-login/",
+            account: isResellerLoggedIn() ? "/resellers/" : "/reseller-login/"
         };
 
         if (destinations[key]) {
