@@ -6956,3 +6956,48 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(5){animation-delay:180ms !im
         pointer-events: auto !important;
     }
 }
+
+
+/* =========================================================
+   HOMEPAGE TECHNICAL FIXES
+   Product grid: 2 mobile / 3 tablet / 4 desktop
+========================================================= */
+.homepage-category .category-products-grid.horizontal-products {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    overflow: visible;
+    padding: 10px 0;
+    scroll-behavior: auto;
+}
+.homepage-category .category-product-card {
+    min-width: 0;
+    width: 100%;
+}
+.homepage-category .category-product-image {
+    object-fit: cover;
+}
+.homepage-data-message {
+    width: 100%;
+    grid-column: 1 / -1;
+    padding: 22px 14px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.6;
+}
+#categoryGrid .homepage-data-message {
+    grid-column: 1 / -1;
+}
+@media (min-width: 600px) {
+    .homepage-category .category-products-grid.horizontal-products {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+@media (min-width: 900px) {
+    .homepage-category .category-products-grid.horizontal-products {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
