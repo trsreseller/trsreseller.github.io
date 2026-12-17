@@ -7,6 +7,8 @@ import {
 import {
     collection,
     getDocs,
+    query,
+    where,
     doc,
     updateDoc,
     getDoc
@@ -81,206 +83,72 @@ onAuthStateChanged(
 ===================================================== */
 
 async function loadOrders() {
-
+    if (!orderList) return;
+    orderList.innerHTML = '<div class="loading-box" role="status">Loading your orders...</div>';
     try {
-
-        orderList.innerHTML = `
-
-            <div class="loading-box">
-                Loading orders...
-            </div>
-
-        `;
-
-
-        const snapshot =
-            await getDocs(
-                collection(
-                    db,
-                    "orders"
-                )
-            );
-
-
-        allOrders = [];
-
-
-        snapshot.forEach(
-            orderDoc => {
-
-                const order =
-                    orderDoc.data();
-
-
-                const resellerUID =
-                    order.resellerId ||
-                    order.uid ||
-                    order.userId ||
-                    order.resellerUID ||
-                    order.resellerUid ||
-                    "";
-
-
-                if (
-                    resellerUID !==
-                    currentUser.uid
-                ) {
-
-                    return;
-
-                }
-
-
-                allOrders.push({
-
-                    firestoreId:
-                        orderDoc.id,
-
-                    ...order
-
-                });
-
+        if (!currentUser?.uid) throw new Error('আপনার লগইন তথ্য পাওয়া যায়নি। আবার Login করুন।');
+        const ownerFields = ['resellerId', 'uid', 'userId', 'resellerUID', 'resellerUid'];
+        const snapshots = await Promise.all(ownerFields.map(async field => {
+            try {
+                return await getDocs(query(collection(db, 'orders'), where(field, '==', currentUser.uid)));
+            } catch (_) {
+                return null;
             }
+        }));
+        const successfulQueries = snapshots.filter(Boolean);
+        if (!successfulQueries.length) throw new Error('অর্ডার লোড করার অনুমতি পাওয়া যায়নি। Firestore Rules ও Internet Connection পরীক্ষা করুন।');
+        const uniqueOrders = new Map();
+        successfulQueries.forEach(snapshot => snapshot.forEach(orderDoc => {
+            const data = orderDoc.data() || {};
+            const owner = data.resellerId || data.uid || data.userId || data.resellerUID || data.resellerUid || '';
+            if (owner !== currentUser.uid) return;
+            uniqueOrders.set(orderDoc.id, { ...data, firestoreId: orderDoc.id });
+        }));
+        allOrders = Array.from(uniqueOrders.values()).sort((a, b) =>
+            getDateValue(b.createdAt || b.orderDate || b.date || b.timestamp) -
+            getDateValue(a.createdAt || a.orderDate || a.date || a.timestamp)
         );
-
-
-        allOrders.sort(
-            (a, b) => {
-
-                return (
-                    getDateValue(
-                        b.createdAt ||
-                        b.orderDate ||
-                        b.date ||
-                        b.timestamp
-                    ) -
-                    getDateValue(
-                        a.createdAt ||
-                        a.orderDate ||
-                        a.date ||
-                        a.timestamp
-                    )
-                );
-
-            }
-        );
-
-
         renderOrders();
-
-
     } catch (error) {
-
-        console.error(
-            "Orders Load Error:",
-            error
-        );
-
-
-        orderList.innerHTML = `
-
-            <div class="no-orders">
-
-                <h3>
-                    Orders load করা যায়নি
-                </h3>
-
-                <p>
-                    ${escapeHTML(
-                        error.message
-                    )}
-                </p>
-
-            </div>
-
-        `;
-
+        console.error('Orders Load Error:', error);
+        orderList.innerHTML = '<div class="no-orders orders-error-state" role="alert">' +
+            '<div class="orders-state-icon"><i class="fas fa-triangle-exclamation"></i></div>' +
+            '<h3>Orders load করা যায়নি</h3><p>' + escapeHTML(error.message || 'Unknown error') + '</p>' +
+            '<button type="button" class="orders-retry-btn" data-retry-orders>Try Again</button></div>';
     }
-
 }
 
+document.addEventListener('click', event => {
+    const retryButton = event.target.closest('[data-retry-orders]');
+    if (!retryButton) return;
+    retryButton.disabled = true;
+    retryButton.textContent = 'Loading...';
+    loadOrders();
+});
 
 /* =====================================================
    RENDER ORDERS
 ===================================================== */
 
 function renderOrders() {
-
-    const filter =
-        statusFilter?.value ||
-        "All";
-
-
-    const orders =
-        allOrders.filter(
-            order => {
-
-                const status =
-                    order.status ||
-                    "Pending";
-
-
-                if (
-                    filter ===
-                    "All"
-                ) {
-
-                    return true;
-
-                }
-
-
-                return (
-                    status ===
-                    filter
-                );
-
-            }
-        );
-
-
-    if (orderCount) {
-
-        orderCount.innerText =
-            `${orders.length} Orders`;
-
-    }
-
-
-    if (
-        orders.length === 0
-    ) {
-
-        orderList.innerHTML = `
-
-            <div class="no-orders">
-
-                <h3>
-                    No Orders Found
-                </h3>
-
-                <p>
-                    এই status-এর কোনো order নেই।
-                </p>
-
-            </div>
-
-        `;
-
+    const filter = normalizeStatus(statusFilter?.value || 'All');
+    const orders = allOrders.filter(order => filter === 'all' || normalizeStatus(order.status || 'Pending') === filter);
+    if (orderCount) orderCount.textContent = orders.length + ' ' + (orders.length === 1 ? 'Order' : 'Orders');
+    if (!orders.length) {
+        const title = filter === 'all' ? 'No Orders Yet' : 'No Orders Found';
+        const message = filter === 'all' ? 'আপনার Submit করা Order এখানে দেখা যাবে।' : 'এই Status-এ কোনো Order নেই।';
+        orderList.innerHTML = '<div class="no-orders"><div class="orders-state-icon"><i class="fas fa-box-open"></i></div><h3>' + title + '</h3><p>' + message + '</p>' +
+            (filter !== 'all' ? '<button type="button" class="orders-reset-filter" data-reset-filter>Show All Orders</button>' : '') + '</div>';
         return;
-
     }
-
-
-    orderList.innerHTML =
-        orders
-            .map(
-                renderOrderCard
-            )
-            .join("");
-
+    orderList.innerHTML = orders.map(renderOrderCard).join('');
 }
 
+document.addEventListener('click', event => {
+    if (!event.target.closest('[data-reset-filter]')) return;
+    if (statusFilter) statusFilter.value = 'All';
+    renderOrders();
+});
 
 /* =====================================================
    ORDER CARD
