@@ -120,7 +120,7 @@ onAuthStateChanged(auth, async (user) => {
     if (!user) {
 
         window.location.replace(
-            "reseller-login.html"
+            "reseller-/login/"
         );
 
         return;
@@ -2166,7 +2166,7 @@ document
         () => {
 
             window.location.href =
-                "resellers.html";
+                "/resellers/";
 
         }
     );
