@@ -1288,13 +1288,10 @@ document.addEventListener(
         // SAVE
         // =========================================
 
-        localStorage.setItem(
-            "cart",
-            JSON.stringify(
-                cart
-            )
-        );
-
+        if (!saveCartStorage(cart)) {
+            alert("Cart update করা যায়নি। Device storage পরীক্ষা করে আবার চেষ্টা করুন।");
+            return;
+        }
 
         loadCart();
 
