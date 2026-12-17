@@ -48,7 +48,7 @@ if (isHomePage) {
         console.log("Home Modules Loaded");
     })
     .catch(error => {
-        console.error("Home Modules Error:", error);\n        showTRSCustomError("হোম পেজের কিছু প্রয়োজনীয় তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
+        console.error("Home Modules Error:", error);
     });
 }
 
