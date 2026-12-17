@@ -286,295 +286,36 @@ function renderOrders() {
    ORDER CARD
 ===================================================== */
 
-function renderOrderCard(
-    order
-) {
-
-    const status =
-        order.status ||
-        "Pending";
-
-
-    const customOrderId =
-        order.orderId ||
-        order.customOrderId ||
-        "";
-
-
-    const customerName =
-        order.customerName ||
-        "Customer";
-
-
-    const customerPhone =
-        order.customerPhone ||
-        "No Phone";
-
-
-    const total =
-        getNumber(
-            order.customerTotal, order.grandTotal, order.totalAmount, order.total
-        );
-
-
-    const products =
-        Array.isArray(
-            order.products
-        )
-        ? order.products
-        : [];
-
-
-    const productCount =
-        products.reduce(
-            (sum, product) => {
-
-                return (
-                    sum +
-                    getNumber(
-                        product.qty,
-                        product.quantity,
-                        1
-                    )
-                );
-
-            },
-            0
-        );
-
-
-    const profit =
-        getOrderProfit(order);
-
-
-    const invoiceAvailable =
-        Boolean(
-            String(
-                customOrderId
-            ).trim()
-        );
-
-
-    const canCancel =
-        status === "Pending";
-
+function renderOrderCard(order) {
+    const status = order.status || "Pending";
+    const customOrderId = order.orderId || order.customOrderId || "";
+    const products = Array.isArray(order.products) ? order.products : [];
+    const productCount = products.reduce((sum, product) =>
+        sum + getNumber(product.qty, product.quantity, 1), 0);
+    const total = getNumber(order.customerTotal, order.grandTotal, order.totalAmount, order.total);
+    const date = formatDate(order.createdAt || order.orderDate || order.date || order.timestamp);
+    const displayId = customOrderId ? "#" + escapeHTML(customOrderId) : "Order ID Pending";
+    const statusClass = getStatusClass(status);
 
     return `
-
-        <article class="order-card">
-
-
-            <div class="order-card-header">
-
-                <div>
-
-                    <h3 class="order-title">
-
-                        ${
-                            customOrderId
-                            ?
-                            `Order #${escapeHTML(
-                                customOrderId
-                            )}`
-                            :
-                            "Order ID Pending"
-                        }
-
-                    </h3>
-
-
-                    <div class="order-db-id">
-
-                        ${formatDate(
-                            order.createdAt ||
-                            order.orderDate ||
-                            order.date ||
-                            order.timestamp
-                        )}
-
-                    </div>
-
+        <article class="order-summary-card" data-order-id="${escapeAttribute(order.firestoreId)}"
+            role="button" tabindex="0" aria-label="View details for order ${escapeAttribute(displayId)}">
+            <div class="recent-order-main">
+                <div class="recent-order-icon"><i class="fas fa-receipt"></i></div>
+                <div class="recent-order-info">
+                    <strong>${displayId}</strong>
+                    <span>${escapeHTML(date)}</span>
+                    <small>${productCount} item(s)</small>
                 </div>
-
-
-                <span
-                    class="
-                        order-status
-                        ${getStatusClass(
-                            status
-                        )}
-                    "
-                >
-
-                    ${escapeHTML(
-                        status
-                    )}
-
-                </span>
-
             </div>
-
-
-            <div class="order-card-middle">
-
-
-                <div class="order-basic-item">
-
-                    <small>
-                        Customer
-                    </small>
-
-                    <strong>
-                        ${escapeHTML(
-                            customerName
-                        )}
-                    </strong>
-
-                </div>
-
-
-                <div class="order-basic-item">
-
-                    <small>
-                        Phone
-                    </small>
-
-                    <strong>
-                        ${escapeHTML(
-                            customerPhone
-                        )}
-                    </strong>
-
-                </div>
-
-
-                <div class="order-basic-item">
-
-                    <small>
-                        Products
-                    </small>
-
-                    <strong>
-                        ${productCount}
-                    </strong>
-
-                </div>
-
-
-                <div class="order-price">
-
-                    <small>
-                        Customer Total
-                    </small>
-
-                    <strong>
-                        ৳${formatMoney(
-                            total
-                        )}
-                    </strong>
-
-                </div>
-
-
+            <div class="recent-order-side">
+                <strong>৳${formatMoney(total)}</strong>
+                <span class="recent-order-status ${statusClass}">${escapeHTML(status)}</span>
             </div>
-
-
-            <div class="order-card-products">
-                ${products.length ? products.map(product => renderCompactProduct(product)).join("") : '<div class="order-products-empty">Product details are not available for this order.</div>'}
-            </div>
-
-            <div class="order-profit-row">
-
-                <span>
-                    Your Profit
-                </span>
-
-                <strong>
-                    ৳${formatMoney(
-                        profit
-                    )}
-                </strong>
-
-            </div>
-
-
-            <div class="order-actions">
-
-
-                <button
-                    type="button"
-                    class="
-                        order-action-btn
-                        details-btn
-                    "
-                    data-id="${escapeAttribute(
-                        order.firestoreId
-                    )}"
-                >
-                    View Details
-                </button>
-
-
-                <button
-                    type="button"
-                    class="
-                        order-action-btn
-                        invoice-btn
-                    "
-                    data-id="${escapeAttribute(
-                        order.firestoreId
-                    )}"
-                    ${
-                        invoiceAvailable
-                        ? ""
-                        : "disabled"
-                    }
-                >
-
-                    ${
-                        invoiceAvailable
-                        ?
-                        "Download Invoice"
-                        :
-                        "Invoice Pending"
-                    }
-
-                </button>
-
-
-                ${
-                    canCancel
-                    ?
-                    `
-
-                        <button
-                            type="button"
-                            class="
-                                order-action-btn
-                                cancel-order-btn
-                            "
-                            data-id="${escapeAttribute(
-                                order.firestoreId
-                            )}"
-                        >
-                            Cancel Order
-                        </button>
-
-                    `
-                    :
-                    ""
-                }
-
-
-            </div>
-
-
+            <span class="order-summary-hint"><i class="fas fa-chevron-right"></i></span>
         </article>
-
     `;
-
 }
-
 
 /* =====================================================
    ORDER PRODUCT DISPLAY HELPERS
@@ -795,19 +536,22 @@ function getOrderProfit(
 document.addEventListener(
     "click",
     event => {
+        const card = event.target.closest(".order-summary-card");
+        if (!card) return;
+        openOrderFromCard(card);
+    }
+);
 
-        const button =
-            event.target.closest(
-                ".details-btn"
-            );
+document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest?.(".order-summary-card");
+    if (!card) return;
+    event.preventDefault();
+    openOrderFromCard(card);
+});
 
-
-        if (!button)
-            return;
-
-
-        const id =
-            button.dataset.id;
+function openOrderFromCard(card) {
+        const id = card.dataset.orderId;
 
 
         const order =
@@ -1141,6 +885,16 @@ function openOrderDetailsModal(
 
             </div>
 
+        </div>
+
+        <div class="details-section order-modal-actions">
+            <h3>Order Actions</h3>
+            <div class="order-actions">
+                <button type="button" class="order-action-btn invoice-btn" data-id="${escapeAttribute(order.firestoreId)}" ${String(order.orderId || order.customOrderId || "").trim() ? "" : "disabled"}>
+                    ${String(order.orderId || order.customOrderId || "").trim() ? "Download Invoice" : "Invoice Pending"}
+                </button>
+                ${status === "Pending" ? `<button type="button" class="order-action-btn cancel-order-btn" data-id="${escapeAttribute(order.firestoreId)}">Cancel Order</button>` : ""}
+            </div>
         </div>
 
     `;
