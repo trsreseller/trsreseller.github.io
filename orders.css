@@ -965,3 +965,28 @@ body{
 }
 
 
+
+
+/* TRS ADMIN MODERN THEME — ORDERS */
+body{background:#f4f7fc!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243b}
+.admin-header{position:sticky;top:0;z-index:10010;min-height:72px;padding:13px 28px!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e7edf5;box-shadow:0 3px 16px rgba(20,39,74,.04);backdrop-filter:blur(14px)}
+.admin-header h2{font-size:18px;font-weight:800;color:#17243b}
+.orders-toolbar,.order-summary,#orderList{max-width:1440px}
+.orders-toolbar{margin:24px auto 16px;padding:0 24px;gap:12px}
+.search-box,.filter-box{height:48px;border:1px solid #e2e9f2;border-radius:12px;box-shadow:0 3px 12px rgba(20,39,74,.035)}
+.search-box:focus-within,.filter-box:focus-within{border-color:#9bbcff;box-shadow:0 0 0 3px rgba(37,99,235,.09)}
+.search-box input,.filter-box select{color:#17243b}
+.refresh-btn{width:48px;height:48px;border-radius:12px;background:linear-gradient(110deg,#2563eb,#3478f6);box-shadow:0 5px 14px rgba(37,99,235,.18)}
+.order-summary{padding:0 24px;gap:14px}
+.summary-card{border:1px solid #e7edf5!important;border-radius:16px!important;box-shadow:0 6px 22px rgba(20,39,74,.055)!important;padding:17px!important}
+#orderList{padding:0 24px 44px;gap:15px}
+.order-card{border:1px solid #e7edf5!important;border-radius:16px!important;box-shadow:0 6px 22px rgba(20,39,74,.055)!important;transition:transform .18s ease,box-shadow .18s ease}
+.order-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,39,74,.09)!important}
+.order-modal{backdrop-filter:blur(5px)}
+.order-modal-content{border:1px solid #e7edf5!important;border-radius:18px!important;box-shadow:0 24px 70px rgba(15,27,49,.22)!important}
+@media(max-width:600px){
+ .admin-header{min-height:62px;padding:11px 14px!important}
+ .orders-toolbar{margin:16px auto 12px;padding:0 12px}
+ .order-summary{padding:0 12px}
+ #orderList{padding:0 12px 30px}
+}
