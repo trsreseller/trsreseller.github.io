@@ -7187,3 +7187,14 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(5){animation-delay:180ms !im
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* FOOTER: OFFICIAL BRAND COLORS FOR SOCIAL ICONS */
+.app-footer .support-item.whatsapp i,
+.app-footer .support-item.channel i {
+    color: #25D366 !important;
+}
+.app-footer .support-item.facebook i,
+.app-footer .support-item.facebook-page i {
+    color: #1877F2 !important;
+}
