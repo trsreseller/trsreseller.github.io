@@ -5193,3 +5193,296 @@ body.modal-open{
     }
 
 }
+
+
+/* =========================================================
+   TRS ADMIN — MODERN DESIGN SYSTEM (2026)
+   Shared visual layer for every administration page.
+   Existing component behavior and IDs are preserved.
+========================================================= */
+
+:root{
+  --admin-ink:#17243b;
+  --admin-muted:#718096;
+  --admin-line:#e7edf5;
+  --admin-surface:#ffffff;
+  --admin-canvas:#f4f7fc;
+  --admin-blue:#2563eb;
+  --admin-blue-dark:#1d4ed8;
+  --admin-navy:#111c32;
+  --admin-gold:#f5c542;
+  --admin-radius:16px;
+  --admin-shadow:0 8px 28px rgba(20,39,74,.07);
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--admin-canvas)!important;
+  color:var(--admin-ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(37,99,235,.22)!important;outline-offset:2px
+}
+
+/* Sidebar */
+.sidebar{
+  width:264px!important;
+  padding:25px 16px 22px!important;
+  background:linear-gradient(180deg,#111c32 0%,#172744 100%)!important;
+  color:#eaf0fb!important;
+  border-right:1px solid rgba(255,255,255,.06);
+  box-shadow:10px 0 34px rgba(15,27,49,.10);
+  z-index:10020;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.sidebar h2{
+  display:flex;align-items:center;justify-content:center;
+  min-height:48px;margin:0 0 26px!important;padding:0 8px 20px;
+  border-bottom:1px solid rgba(255,255,255,.11);
+  color:#fff!important;font-size:17px!important;font-weight:800;
+  letter-spacing:.2px;text-align:center;
+}
+.sidebar ul{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.sidebar ul li{
+  display:flex;align-items:center;gap:13px;
+  min-height:47px;margin:0!important;padding:0 14px!important;
+  border:1px solid transparent;border-radius:12px;
+  color:#bdc9dc!important;font-size:13.5px;font-weight:600;
+  cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.sidebar ul li i{width:20px;text-align:center;font-size:15px;color:#8fa5c5}
+.sidebar ul li:hover{
+  background:rgba(255,255,255,.08)!important;color:#fff!important;
+  transform:translateX(2px)
+}
+.sidebar ul li.active{
+  background:linear-gradient(100deg,#2563eb,#3478f6)!important;
+  border-color:rgba(255,255,255,.12);color:#fff!important;
+  box-shadow:0 7px 18px rgba(37,99,235,.28)
+}
+.sidebar ul li.active i{color:#fff}
+#sidebarLogout{margin-top:20px!important;color:#ffb7b7!important}
+#sidebarLogout:hover{background:rgba(239,68,68,.14)!important;color:#fff!important}
+
+/* Header and page canvas */
+.admin-header{
+  position:sticky;top:0;z-index:10010;
+  min-height:76px;padding:14px 30px!important;
+  background:rgba(255,255,255,.94)!important;
+  border-bottom:1px solid var(--admin-line);
+  box-shadow:0 3px 16px rgba(20,39,74,.035)!important;
+  backdrop-filter:blur(14px);
+}
+.admin-header h2{margin:0;color:var(--admin-ink);font-size:18px;font-weight:750;letter-spacing:-.3px}
+.admin-header #menuBtn,.admin-header .back-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:42px;height:42px;flex:0 0 42px;
+  border:1px solid var(--admin-line);border-radius:12px;
+  background:#f6f8fc;color:#334766;font-size:16px;cursor:pointer
+}
+.admin-header #menuBtn:hover,.admin-header .back-btn:hover{background:#eaf1ff;color:var(--admin-blue)}
+.admin-container{
+  width:auto!important;max-width:none;
+  margin-left:264px!important;
+  padding:28px 30px 48px!important;
+  box-sizing:border-box;
+}
+.products-page{
+  margin-left:264px!important;
+  padding:26px 30px 48px!important;
+  background:var(--admin-canvas)
+}
+.settings-container{
+  max-width:1180px;margin:28px auto!important;padding:0 26px 45px!important
+}
+
+/* Dashboard */
+.admin-profile{
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:142px;margin:0 0 23px;padding:28px 30px;
+  border:1px solid rgba(255,255,255,.14);border-radius:20px;
+  background:radial-gradient(circle at 88% 15%,rgba(255,255,255,.18),transparent 27%),linear-gradient(115deg,#173b78 0%,#2563eb 60%,#4387fa 100%);
+  box-shadow:0 14px 32px rgba(37,99,235,.18);color:#fff
+}
+.admin-profile h2,.admin-profile p{color:#fff!important}
+.admin-profile h2{font-size:24px!important;font-weight:800;letter-spacing:-.6px}
+.admin-profile p{margin:7px 0 0!important;color:rgba(255,255,255,.76)!important;font-size:13px}
+.profile-avatar{
+  display:flex;align-items:center;justify-content:center;
+  width:58px!important;height:58px!important;border-radius:17px!important;
+  background:rgba(255,255,255,.16)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.2);font-size:23px!important
+}
+.quick-actions{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:12px!important;margin:0 0 24px!important
+}
+.quick-actions button{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:58px;padding:12px 10px!important;
+  border:1px solid var(--admin-line)!important;border-radius:14px!important;
+  background:#fff!important;color:#334766!important;
+  box-shadow:0 3px 12px rgba(20,39,74,.035);
+  font-size:12.5px!important;font-weight:700!important
+}
+.quick-actions button i{color:var(--admin-blue);font-size:16px}
+.quick-actions button:hover{
+  transform:translateY(-2px);border-color:#c9d9fb!important;
+  background:#f8faff!important;box-shadow:var(--admin-shadow)
+}
+.dashboard-cards{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:16px!important;margin:0 0 26px!important
+}
+.dashboard-cards .card{
+  position:relative;overflow:hidden;min-width:0;
+  min-height:150px;margin:0!important;padding:22px!important;
+  border:1px solid var(--admin-line);border-radius:18px!important;
+  background:#fff!important;text-align:left!important;
+  box-shadow:var(--admin-shadow)!important
+}
+.dashboard-cards .card:after{
+  content:"";position:absolute;right:-25px;top:-30px;
+  width:105px;height:105px;border-radius:50%;background:#eff5ff
+}
+.dashboard-cards .card-icon{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+  width:42px;height:42px;margin:0 0 14px;border-radius:13px;
+  background:#edf4ff;color:var(--admin-blue);font-size:17px
+}
+.dashboard-cards .card h2{
+  position:relative;z-index:1;margin:0 0 5px!important;
+  color:var(--admin-ink)!important;font-size:27px!important;font-weight:800;
+  letter-spacing:-.7px;line-height:1.2
+}
+.dashboard-cards .card p{
+  position:relative;z-index:1;margin:0!important;
+  color:var(--admin-muted)!important;font-size:12.5px!important;font-weight:650!important
+}
+.recent-section{
+  padding:22px!important;border:1px solid var(--admin-line);
+  border-radius:18px;background:#fff;box-shadow:var(--admin-shadow)
+}
+.recent-section h3{margin:0 0 16px!important;font-size:16px;color:var(--admin-ink)}
+.recent-card{
+  padding:18px!important;border:1px dashed #dbe4f0;border-radius:13px;
+  background:#f9fbfe!important;color:var(--admin-muted)
+}
+
+/* Shared cards, panels and page headings */
+.card,.category-form-card,.category-list-card,.editor-card,.reseller-modal-box,
+.settings-card,.settings-section,.withdraw-summary-card,.summary-card{
+  border:1px solid var(--admin-line)!important;
+  border-radius:var(--admin-radius)!important;
+  box-shadow:var(--admin-shadow)!important
+}
+.admin-container h1,.admin-container h2,.admin-container h3,
+.products-page h1,.products-page h2,.products-page h3{
+  color:var(--admin-ink)
+}
+.category-top,.products-topbar,.reseller-header-content,.withdraw-page-header{
+  margin-bottom:22px
+}
+.category-top h2,.products-heading h1,.reseller-header-content h2{
+  font-size:23px;font-weight:800;letter-spacing:-.5px
+}
+.category-form-card,.category-list-card,.settings-card,.settings-section{
+  padding:22px!important;background:#fff!important
+}
+
+/* Forms */
+.admin-container input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.admin-container select,.admin-container textarea,
+.products-page input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.products-page select,.products-page textarea,
+.settings-container input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.settings-container select,.settings-container textarea{
+  min-height:44px;padding:11px 13px!important;
+  border:1px solid #dfe6f0!important;border-radius:11px!important;
+  background:#fff!important;color:var(--admin-ink)!important;
+  box-shadow:none!important;font-size:13.5px!important
+}
+.admin-container input:focus,.admin-container select:focus,.admin-container textarea:focus,
+.products-page input:focus,.products-page select:focus,.products-page textarea:focus{
+  border-color:#8bb2ff!important;box-shadow:0 0 0 3px rgba(37,99,235,.10)!important;outline:none
+}
+.admin-container label,.products-page label,.settings-container label{
+  color:#43536d;font-size:12.5px;font-weight:700
+}
+.admin-container button:not(.menuItem),.products-page button,.settings-container button{
+  border-radius:10px
+}
+.primary-btn,.settings-btn,.category-save-btn,#saveProduct,#saveCategory{
+  background:linear-gradient(105deg,#2563eb,#3478f6)!important;
+  border:0!important;color:#fff!important;font-weight:750!important;
+  box-shadow:0 5px 13px rgba(37,99,235,.16)
+}
+.primary-btn:hover,.settings-btn:hover,.category-save-btn:hover,#saveProduct:hover,#saveCategory:hover{
+  background:#1d4ed8!important;transform:translateY(-1px)
+}
+
+/* Tables, list surfaces and modals */
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{color:#61718a;font-size:11px;font-weight:800;letter-spacing:.45px;text-transform:uppercase}
+td{color:#34445e;font-size:13px}
+.modal,.reseller-modal{backdrop-filter:blur(5px)}
+.modal-content,.modal-box,.reseller-modal-box{
+  border:1px solid var(--admin-line)!important;border-radius:18px!important;
+  box-shadow:0 24px 70px rgba(15,27,49,.22)!important
+}
+.sidebar-overlay{
+  background:rgba(10,20,38,.48)!important;
+  backdrop-filter:blur(3px);z-index:10015
+}
+.empty-message,.loading-box,.products-empty{
+  border:1px dashed #dbe4f0;border-radius:14px;background:#f9fbfe
+}
+
+/* Mobile sidebar and layout */
+@media(max-width:1100px){
+  .quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:768px){
+  .sidebar{
+    width:min(284px,84vw)!important;left:-310px;
+    transition:left .24s ease;box-sizing:border-box
+  }
+  .sidebar.show{left:0!important}
+  .admin-header{
+    min-height:64px;padding:11px 15px!important;
+    margin-left:0!important;width:100%!important
+  }
+  .admin-header h2{font-size:16px}
+  .admin-container{
+    margin-left:0!important;width:100%!important;
+    padding:19px 15px 34px!important
+  }
+  .products-page{
+    margin-left:0!important;padding:18px 14px 35px!important
+  }
+  .settings-container{margin:18px auto!important;padding:0 14px 32px!important}
+  .dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+  .dashboard-cards .card{min-height:130px;padding:16px!important}
+  .dashboard-cards .card h2{font-size:23px!important}
+  .admin-profile{min-height:120px;padding:20px;border-radius:16px}
+  .admin-profile h2{font-size:20px!important}
+  .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important}
+  .quick-actions button{min-height:52px;font-size:12px!important}
+}
+@media(max-width:420px){
+  .admin-container{padding:15px 11px 28px!important}
+  .products-page{padding:15px 10px 30px!important}
+  .dashboard-cards .card{padding:13px!important}
+  .dashboard-cards .card-icon{width:36px;height:36px;margin-bottom:10px}
+  .dashboard-cards .card h2{font-size:21px!important}
+  .admin-profile{padding:17px}
+  .profile-avatar{width:46px!important;height:46px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
