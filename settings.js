@@ -438,6 +438,16 @@ if (saveBtn) {
         );
 
         // Update the shared header/footer immediately without waiting for reload.
+        try {
+          if (logo) localStorage.setItem("trs_website_logo_master_v1", logo);
+          else localStorage.removeItem("trs_website_logo_master_v1");
+
+          if (footerLogo) localStorage.setItem("trs_website_footer_logo_master_v1", footerLogo);
+          else localStorage.removeItem("trs_website_footer_logo_master_v1");
+        } catch (cacheError) {
+          console.warn("Logo cache could not be updated:", cacheError);
+        }
+
         window.dispatchEvent(new CustomEvent("trs:website-logo-updated", {
           detail: {
             logo: logo,
