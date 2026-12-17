@@ -291,7 +291,7 @@ onAuthStateChanged(auth, async (user) => {
 
     if (!isAuthorizedAdminUser(user)) {
         await signOut(auth).catch(() => {});
-        window.location.replace("admin-login.html");
+        window.location.replace("/admin-login/");
         return;
     }
 
