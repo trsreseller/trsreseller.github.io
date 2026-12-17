@@ -591,7 +591,7 @@ function getProductImage(product) {
     const value = candidates.find(item => typeof item === "string" && item.trim());
     if (!value) return "";
     const url = value.trim();
-    return /^(https?:\\/\\/|data:image\\/)/i.test(url) ? url : "";
+    return (url.startsWith("https://") || url.startsWith("http://") || url.startsWith("data:image/")) ? url : "";
 }
 
 function getProductVariants(product) {
