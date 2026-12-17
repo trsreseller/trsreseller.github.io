@@ -10,7 +10,9 @@ import {
   updateDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-await requireAdminAccess();
+if (!(await requireAdminAccess())) {
+  throw new Error("Admin access required.");
+}
 
 const bannerImage = document.getElementById("bannerImage");
 const bannerTitle = document.getElementById("bannerTitle");
