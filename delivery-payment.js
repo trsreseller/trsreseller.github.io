@@ -583,7 +583,7 @@ if (savePaymentBtn) {
             }
 
             if (!isValidPaymentPage(page)) {
-                alert("সঠিক Payment Page URL দিন। উদাহরণ: bkash-payment.html অথবা https://example.com/pay");
+                alert("সঠিক Payment Page URL দিন। উদাহরণ: /bkash-payment/ অথবা https://example.com/pay");
                 return;
             }
 
