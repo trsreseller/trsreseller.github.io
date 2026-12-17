@@ -23,10 +23,10 @@ const currentPath = window.location.pathname.toLowerCase();
 const isHomePage =
     currentPath === "/" ||
     currentPath === "" ||
-    currentPath.endsWith("/index.html") ||
+    currentPath === "/index.html" ||
     currentPath === "/home" ||
-    currentPath === "/" ||
-    currentPath.endsWith("/home/index.html");
+    currentPath === "/home/" ||
+    currentPath === "/home/index.html";
 
 const prefersReducedMotion =
     window.matchMedia &&
@@ -310,7 +310,7 @@ function loadGlobalSidebarContent() {
             <span>Wishlist</span>
         </a>
 
-        <a href="/my-orders/" class="sidebar-menu-item">
+        <a href="/my-orders/" id="globalOrdersMenu" class="sidebar-menu-item">
             <i class="fas fa-box"></i>
             <span>My Orders</span>
         </a>
@@ -326,9 +326,12 @@ loadGlobalSidebarContent();
 // =====================================================
 
 function isResellerLoggedIn() {
-    return (
-        localStorage.getItem("resellerLoggedIn") === "true"
-    );
+    try {
+        return localStorage.getItem("resellerLoggedIn") === "true";
+    } catch (error) {
+        console.warn("Reseller login state is unavailable:", error);
+        return false;
+    }
 }
 
 
@@ -389,6 +392,9 @@ function setupGlobalSidebar() {
     function openSidebar() {
         sidebar.classList.add("show", "active");
         overlay.classList.add("show", "active");
+        sidebar.setAttribute("aria-hidden", "false");
+        overlay.setAttribute("aria-hidden", "false");
+        menuButton.setAttribute("aria-expanded", "true");
 
         document.body.classList.add("sidebar-open");
         document.body.style.overflow = "hidden";
@@ -397,6 +403,9 @@ function setupGlobalSidebar() {
     function closeSidebar() {
         sidebar.classList.remove("show", "active");
         overlay.classList.remove("show", "active");
+        sidebar.setAttribute("aria-hidden", "true");
+        overlay.setAttribute("aria-hidden", "true");
+        menuButton.setAttribute("aria-expanded", "false");
 
         document.body.classList.remove("sidebar-open");
         document.body.style.overflow = "";
@@ -465,6 +474,25 @@ function setupGlobalSidebarAccount() {
 }
 
 setupGlobalSidebarAccount();
+
+
+// =====================================================
+// GLOBAL SIDEBAR ORDERS
+// =====================================================
+
+function setupGlobalSidebarOrders() {
+    const ordersMenu = document.getElementById("globalOrdersMenu");
+    if (!ordersMenu) return;
+
+    ordersMenu.addEventListener("click", event => {
+        event.preventDefault();
+        navigateWithTransition(
+            isResellerLoggedIn() ? "/my-orders/" : "/reseller-login/"
+        );
+    });
+}
+
+setupGlobalSidebarOrders();
 
 
 // =====================================================
