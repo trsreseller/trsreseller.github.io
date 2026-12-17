@@ -20,9 +20,12 @@ console.log("TRS Main Loaded");
 const currentPath = window.location.pathname.toLowerCase();
 
 const isHomePage =
-    currentPath.endsWith("/") ||
+    currentPath === "/" ||
+    currentPath === "" ||
     currentPath.endsWith("/index.html") ||
-    currentPath === "";
+    currentPath === "/home" ||
+    currentPath === "/home/" ||
+    currentPath.endsWith("/home/index.html");
 
 const prefersReducedMotion =
     window.matchMedia &&
@@ -68,7 +71,7 @@ function getGlobalHeaderHTML() {
                 </button>
             </div>
 
-            <a href="index.html" class="header-logo">
+            <a href="/home/" class="header-logo">
                 <img
                     id="websiteLogo"
                     src=""
@@ -275,7 +278,7 @@ function loadGlobalSidebarContent() {
     if (!content) return;
 
     content.innerHTML = `
-        <a href="index.html" class="sidebar-menu-item">
+        <a href="/home/" class="sidebar-menu-item">
             <i class="fas fa-house"></i>
             <span>Home</span>
         </a>
@@ -494,7 +497,7 @@ function setupGlobalNavigation() {
         const key = item.dataset.globalNav;
 
         const destinations = {
-            home: "index.html",
+            home: "/home/",
             category: "category.html",
             cart: "cart.html",
             orders: isResellerLoggedIn() ? "my-orders.html" : "reseller-login.html",
