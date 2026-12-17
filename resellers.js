@@ -151,7 +151,7 @@ onAuthStateChanged(
         if (!user) {
 
             window.location.replace(
-                "reseller-login.html"
+                "reseller-/login/"
             );
 
             return;
@@ -1558,7 +1558,7 @@ if (logoutBtn) {
 
 
                 window.location.replace(
-                    "reseller-login.html"
+                    "reseller-/login/"
                 );
 
 
@@ -1594,7 +1594,7 @@ if (myOrdersBtn) {
         () => {
 
             window.location.href =
-                "my-orders.html";
+                "/my-orders/";
 
         }
     );
@@ -2256,7 +2256,7 @@ if (walletBtn) {
         () => {
 
             window.location.href =
-                "wallet.html";
+                "/wallet/";
 
         }
     );
@@ -2281,7 +2281,7 @@ if (withdrawBtn) {
         () => {
 
             window.location.href =
-                "wallet.html#withdraw";
+                "/wallet/#withdraw";
 
         }
     );
