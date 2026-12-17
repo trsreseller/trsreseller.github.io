@@ -251,6 +251,9 @@ function getGlobalFooterHTML() {
                     <a href="https://whatsapp.com/channel/0029VbCa7FIDjiOmW8zU0b3z" target="_blank" rel="noopener noreferrer" class="support-item channel">
                         <i class="fab fa-whatsapp"></i><span>WhatsApp Channel<small>Join Channel</small></span>
                     </a>
+                    <a href="https://facebook.com/TRSReseller" target="_blank" rel="noopener noreferrer" class="support-item facebook-page">
+                        <i class="fab fa-facebook-f"></i><span>Facebook Page<small>Visit Page</small></span>
+                    </a>
                     <a href="https://facebook.com/groups/2514990509018924/" target="_blank" rel="noopener noreferrer" class="support-item facebook">
                         <i class="fab fa-facebook-f"></i><span>Facebook Group<small>Join Group</small></span>
                     </a>
