@@ -282,19 +282,14 @@ async function loadResellers(
 
         resellerList.innerHTML = `
 
-            <div class="reseller-empty">
+            <div class="reseller-empty reseller-error-state">
 
                 <i class="fas fa-circle-exclamation"></i>
-
-                <h3>
-                    Unable to load resellers
-                </h3>
-
-                <p>
-                    ${escapeHTML(
-                        error.message
-                    )}
-                </p>
+                <h3>Unable to load resellers</h3>
+                <p>${escapeHTML(error?.message || "Please check your connection and try again.")}</p>
+                <button type="button" class="reseller-retry-btn">
+                    <i class="fas fa-rotate-right"></i> Try Again
+                </button>
 
             </div>
 
@@ -322,28 +317,16 @@ function normalizeResellers(
     return list.map(
         (reseller) => {
 
-            const status =
-                reseller.status ||
-                "Pending";
+            const rawStatus = String(reseller.status || "Pending").trim().toLowerCase();
+            const status = ({
+                pending: "Pending",
+                approved: "Approved",
+                rejected: "Rejected",
+                banned: "Banned"
+            })[rawStatus] || "Pending";
 
 
-            const searchText = [
-
-                reseller.fullName,
-
-                reseller.shopName,
-
-                reseller.phone,
-
-                reseller.email
-
-            ]
-
-                .filter(Boolean)
-
-                .join(" ")
-
-                .toLowerCase();
+            const searchText = buildSearchText(reseller);
 
 
             return {
@@ -1008,6 +991,22 @@ document.addEventListener(
     "click",
     async (event) => {
 
+        const retryButton = event.target.closest(".reseller-retry-btn");
+        if (retryButton) {
+            await loadResellers(true);
+            return;
+        }
+
+        const refreshButton = event.target.closest("#refreshResellers");
+        if (refreshButton) {
+            refreshButton.disabled = true;
+            refreshButton.classList.add("is-loading");
+            await loadResellers(!allResellers.length);
+            refreshButton.disabled = false;
+            refreshButton.classList.remove("is-loading");
+            return;
+        }
+
         const viewButton =
             event.target.closest(
                 ".reseller-view-btn"
@@ -1507,18 +1506,15 @@ async function updateResellerBalance(
         button.dataset.id;
 
 
-    const newBalance =
-        Number(
-            input.value
-        );
+    if (input.value.trim() === "") {
+        alert("সঠিক balance amount দিন।");
+        input.focus();
+        return;
+    }
 
+    const newBalance = Number(input.value);
 
-    if (
-        !Number.isFinite(
-            newBalance
-        ) ||
-        newBalance < 0
-    ) {
+    if (!Number.isFinite(newBalance) || newBalance < 0) {
 
         alert(
             "সঠিক balance amount দিন।"
@@ -1880,6 +1876,12 @@ function closeResellerModal() {
         null;
 
 }
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && modal?.classList.contains("show")) {
+        closeResellerModal();
+    }
+});
 
 
 // =========================================
