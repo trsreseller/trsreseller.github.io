@@ -24,7 +24,7 @@ const isHomePage =
     currentPath === "" ||
     currentPath.endsWith("/index.html") ||
     currentPath === "/home" ||
-    currentPath === "/home/" ||
+    currentPath === "/" ||
     currentPath.endsWith("/home/index.html");
 
 const prefersReducedMotion =
@@ -71,7 +71,7 @@ function getGlobalHeaderHTML() {
                 </button>
             </div>
 
-            <a href="/home/" class="header-logo">
+            <a href="/" class="header-logo">
                 <img
                     id="websiteLogo"
                     src=""
@@ -278,7 +278,7 @@ function loadGlobalSidebarContent() {
     if (!content) return;
 
     content.innerHTML = `
-        <a href="/home/" class="sidebar-menu-item">
+        <a href="/" class="sidebar-menu-item">
             <i class="fas fa-house"></i>
             <span>Home</span>
         </a>
@@ -497,7 +497,7 @@ function setupGlobalNavigation() {
         const key = item.dataset.globalNav;
 
         const destinations = {
-            home: "/home/",
+            home: "/",
             category: "/category/",
             cart: "/cart/",
             orders: isResellerLoggedIn() ? "/my-orders/" : "/reseller-login/",
