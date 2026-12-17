@@ -111,7 +111,7 @@ function createCategoryCard(category, productCount) {
 
     card.append(imageWrap, title, count);
     card.addEventListener("click", () => {
-        window.location.href = `category-products.html?category=${encodeURIComponent(name)}`;
+        window.location.href = `/category-products/?category=${encodeURIComponent(name)}`;
     });
     return card;
 }
