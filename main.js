@@ -233,6 +233,69 @@ function installGlobalNavigation() {
 }
 
 
+
+function getGlobalFooterHTML() {
+    return `
+        <footer class="app-footer" id="trsGlobalFooter">
+            <div class="footer-brand">
+                <img id="footerWebsiteLogo" class="footer-logo" alt="TRS Reseller" decoding="async" loading="lazy" style="display:none;">
+                <span class="footer-logo-fallback" id="footerLogoFallback">TRS Reseller</span>
+                <p>Start your online business with us.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Support &amp; Contact</h3>
+                <div class="support-grid">
+                    <a href="https://wa.me/8801886500606" target="_blank" rel="noopener noreferrer" class="support-item whatsapp">
+                        <i class="fab fa-whatsapp"></i><span>WhatsApp<small>01886500606</small></span>
+                    </a>
+                    <a href="https://whatsapp.com/channel/0029VbCa7FIDjiOmW8zU0b3z" target="_blank" rel="noopener noreferrer" class="support-item channel">
+                        <i class="fab fa-whatsapp"></i><span>WhatsApp Channel<small>Join Channel</small></span>
+                    </a>
+                    <a href="https://facebook.com/groups/2514990509018924/" target="_blank" rel="noopener noreferrer" class="support-item facebook">
+                        <i class="fab fa-facebook-f"></i><span>Facebook Group<small>Join Group</small></span>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Information</h3>
+                <div class="contact-list">
+                    <a href="tel:01926391306"><i class="fas fa-phone"></i><span><small>Hotline</small>01926391306</span></a>
+                    <a href="mailto:trsreseller@gmail.com"><i class="fas fa-envelope"></i><span><small>Email</small>trsreseller@gmail.com</span></a>
+                    <div><i class="fas fa-location-dot"></i><span><small>Head Office</small>Shikaritola, Ati Bazar, Keraniganj, Dhaka 1312, Bangladesh</span></div>
+                </div>
+            </div>
+            <button id="aboutFooterBtn" class="footer-about-btn" type="button" aria-haspopup="dialog" aria-controls="aboutPopup">
+                <i class="fas fa-circle-info"></i>About TRS Reseller<i class="fas fa-chevron-right"></i>
+            </button>
+            <div class="footer-bottom"><p>© 2026 TRS Reseller. All Rights Reserved.</p></div>
+        </footer>
+        <div id="aboutPopup" class="about-popup" aria-hidden="true">
+            <div class="about-popup-box" role="dialog" aria-modal="true" aria-labelledby="aboutPopupTitle">
+                <button id="closeAboutPopup" class="about-close" type="button" aria-label="Close About dialog">&times;</button>
+                <div class="about-icon"><i class="fas fa-store"></i></div>
+                <h2 id="aboutPopupTitle">About TRS Reseller</h2>
+                <p>TRS Reseller একটি অনলাইন রিসেলিং প্ল্যাটফর্ম, যেখানে কোনো পণ্য স্টক বা অগ্রিম পুঁজি ছাড়াই অনলাইনে ব্যবসা করার সুযোগ তৈরি করা হয়।</p>
+                <p>আমাদের প্ল্যাটফর্মের মাধ্যমে রিসেলাররা পণ্য নির্বাচন করে নিজেদের পছন্দের মূল্যে বিক্রি করতে পারেন এবং প্রতিটি সফল অর্ডার থেকে লাভ অর্জন করতে পারেন।</p>
+                <div class="about-contact">
+                    <p><i class="fas fa-phone"></i>01926391306</p>
+                    <p><i class="fas fa-envelope"></i>trsreseller@gmail.com</p>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function installGlobalFooter() {
+    if (document.querySelector(".app-footer")) return;
+    const wrapper = document.createElement("div");
+    wrapper.id = "trsGlobalFooterWrapper";
+    wrapper.innerHTML = getGlobalFooterHTML();
+    const navigation = document.getElementById("trsGlobalNavigation");
+    if (navigation) document.body.insertBefore(wrapper, navigation);
+    else document.body.appendChild(wrapper);
+}
+
+
 // =====================================================
 // INITIALIZE GLOBAL UI
 // =====================================================
@@ -242,6 +305,7 @@ function initializeGlobalUI() {
 
     installGlobalHeader();
     installGlobalSidebar();
+    installGlobalFooter();
     installGlobalNavigation();
 
     console.log("Global UI Installed");
@@ -925,22 +989,37 @@ const closeAbout = document.getElementById(
     "closeAboutPopup"
 );
 
+function closeAboutPopup() {
+    if (!aboutPopup) return;
+    aboutPopup.classList.remove("show");
+    aboutPopup.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("about-popup-open");
+    document.body.style.overflow = "";
+    aboutBtn?.focus();
+}
+
 if (aboutBtn && aboutPopup) {
+    aboutBtn.setAttribute("aria-haspopup", "dialog");
     aboutBtn.addEventListener("click", () => {
         aboutPopup.classList.add("show");
+        aboutPopup.setAttribute("aria-hidden", "false");
+        document.body.classList.add("about-popup-open");
+        document.body.style.overflow = "hidden";
+        closeAbout?.focus();
     });
 }
 
 if (closeAbout && aboutPopup) {
-    closeAbout.addEventListener("click", () => {
-        aboutPopup.classList.remove("show");
-    });
+    closeAbout.addEventListener("click", closeAboutPopup);
 }
 
 if (aboutPopup) {
     aboutPopup.addEventListener("click", event => {
-        if (event.target === aboutPopup) {
-            aboutPopup.classList.remove("show");
+        if (event.target === aboutPopup) closeAboutPopup();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && aboutPopup.classList.contains("show")) {
+            closeAboutPopup();
         }
     });
 }
