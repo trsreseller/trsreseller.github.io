@@ -20,7 +20,9 @@ import {
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { isAuthorizedAdminUser, requireAdminAccess } from "./admin-guard.js";
 
-await requireAdminAccess();
+if (!(await requireAdminAccess())) {
+  throw new Error("Admin access required.");
+}
 
 
 // =====================================================
