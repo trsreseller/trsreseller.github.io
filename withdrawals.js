@@ -2264,6 +2264,7 @@ async function cancelWithdrawal(){
                     {
                         wallet: restoredBalance,
                         balance: restoredBalance,
+                        totalWithdrawn: restoredTotalWithdrawn,
                         updatedAt: new Date()
                     }
                 );
@@ -2283,11 +2284,6 @@ async function cancelWithdrawal(){
                     },
                     { merge: true }
                 );
-
-                transaction.set(resellerRef, {
-                    totalWithdrawn: restoredTotalWithdrawn
-                }, { merge: true });
-
 
                 transaction.update(
                     withdrawalRef,
