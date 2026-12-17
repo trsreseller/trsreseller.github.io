@@ -7210,3 +7210,89 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(5){animation-delay:180ms !im
     border-radius: 10px;
     box-shadow: 0 2px 5px rgba(24, 119, 242, 0.22);
 }
+
+
+/* =========================================================
+   PRODUCT DETAILS PAGE — RESPONSIVE LAYOUT CORRECTION
+   Keep gallery + video controls together in the first column.
+========================================================= */
+.product-page {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(22px, 3vw, 40px);
+    row-gap: 22px;
+}
+.product-gallery,
+.product-info {
+    min-width: 0;
+    align-self: start;
+}
+.product-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.product-video-download-section {
+    width: 100%;
+    margin: 14px 0 0;
+}
+.product-video-download-btn {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+}
+.product-info {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+.product-info > * {
+    max-width: 100%;
+}
+.product-description {
+    overflow-wrap: anywhere;
+}
+@media (min-width: 901px) {
+    .product-page {
+        padding: 26px 20px 120px;
+    }
+    .product-main-image {
+        width: 100%;
+        max-height: 650px;
+        aspect-ratio: 1 / 1;
+    }
+    .product-info {
+        padding: clamp(20px, 2.2vw, 30px);
+    }
+}
+@media (max-width: 900px) {
+    .product-page {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        max-width: 700px;
+    }
+    .product-gallery,
+    .product-info {
+        width: 100%;
+    }
+}
+@media (max-width: 600px) {
+    .product-page {
+        gap: 0;
+        padding: 9px 12px calc(105px + env(safe-area-inset-bottom));
+    }
+    .product-video-download-section {
+        margin-top: 11px;
+    }
+    .product-video-download-btn {
+        min-height: 62px;
+    }
+    .product-info {
+        margin-top: 4px;
+    }
+}
+@media (max-width: 360px) {
+    .product-page {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+}
