@@ -979,7 +979,7 @@ async function registerReseller() {
             () => {
 
                 window.location.href =
-                    "reseller-login.html";
+                    "reseller-/login/";
 
             },
 
