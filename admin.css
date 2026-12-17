@@ -5486,3 +5486,8 @@ td{color:#34445e;font-size:13px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+@media(min-width:769px){
+  .admin-header{margin-left:264px!important;width:calc(100% - 264px)!important}
+}
