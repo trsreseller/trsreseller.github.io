@@ -207,7 +207,7 @@ document
 
 
                 window.location.replace(
-                    "admin.html"
+                    "/admin/"
                 );
 
 
