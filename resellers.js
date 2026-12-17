@@ -779,6 +779,7 @@ async function refreshOrderStatistics(uid) {
     try {
 
         let orders = [];
+        let successfulOrderQuery = false;
 
 
         // =================================================
@@ -809,6 +810,8 @@ async function refreshOrderStatistics(uid) {
                 await getDocs(
                     q
                 );
+
+            successfulOrderQuery = true;
 
 
             snapshot.forEach(
@@ -953,6 +956,11 @@ async function refreshOrderStatistics(uid) {
         }
 
 
+        if (!successfulOrderQuery) {
+            throw new Error("Unable to read reseller orders. Please check your connection or account permissions.");
+        }
+
+
         // =================================================
         // REMOVE DUPLICATES
         // =================================================
@@ -1034,6 +1042,8 @@ async function refreshOrderStatistics(uid) {
                 0,
                 0
             );
+
+            renderRecentOrdersError();
 
         }
 
@@ -1161,6 +1171,31 @@ function escapeHTML(value) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+
+function renderRecentOrdersError() {
+    const container = document.getElementById("recentOrdersList");
+    if (!container) return;
+
+    container.innerHTML = `
+        <div class="recent-empty-state recent-error-state">
+            <span class="recent-empty-icon"><i class="fas fa-triangle-exclamation"></i></span>
+            <strong>Orders could not be loaded</strong>
+            <p>Please check your connection and try again.</p>
+            <button type="button" id="retryRecentOrders">Try Again</button>
+        </div>
+    `;
+
+    const retryButton = document.getElementById("retryRecentOrders");
+    if (retryButton) {
+        retryButton.addEventListener("click", async () => {
+            if (!activeUID || ordersLoadingPromise) return;
+            retryButton.disabled = true;
+            retryButton.textContent = "Loading...";
+            await loadOrderStatistics(activeUID);
+        });
+    }
 }
 
 
