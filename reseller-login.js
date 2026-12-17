@@ -1,8 +1,7 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-
 import {
-  getAuth,
-  signInWithEmailAndPassword
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 import {
@@ -13,22 +12,7 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-// Firebase Config
-const firebaseConfig = {
-  apiKey: "AIzaSyDqQjmdLoQskV-teCnzd4D9OFzoJrwXrJI",
-  authDomain: "trs-reseller-570f9.firebaseapp.com",
-  projectId: "trs-reseller-570f9",
-  storageBucket: "trs-reseller-570f9.firebasestorage.app",
-  messagingSenderId: "477704960154",
-  appId: "1:477704960154:web:5ec7e5633ba45676a2c723"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-
-const auth = getAuth(app);
-
-const db = getFirestore(app);
+import { auth, db } from "./firebase.js";
 
 console.log("✅ Reseller Login Connected");
 
@@ -38,7 +22,7 @@ console.log("✅ Reseller Login Connected");
 
 if(localStorage.getItem("rememberMe")=="true"){
 
-auth.onAuthStateChanged((user)=>{
+onAuthStateChanged(auth, (user)=>{
 
 if(user){
 
@@ -50,7 +34,7 @@ window.location.href = "/resellers/";
 
 }
 
-document.getElementById("loginBtn").addEventListener("click", async ()=>{
+document.getElementById("resellerLoginSubmitBtn").addEventListener("click", async ()=>{
 
 const loginInput = document.getElementById("loginInput").value.trim();
 
@@ -112,6 +96,12 @@ const q = query(
 
 const snapshot = await getDocs(q);
 
+if (snapshot.empty) {
+  await signOut(auth);
+  TRSPopup.error("Reseller profile not found. Please contact support.", "Profile Not Found");
+  return;
+}
+
 const reseller = snapshot.docs[0].data();
 
 // Status Check
@@ -122,7 +112,7 @@ if (reseller.status === "Pending") {
     "Account Under Review"
   );
 
-  await auth.signOut();
+  await signOut(auth);
 
   return;
 
@@ -135,7 +125,7 @@ if (reseller.status === "Rejected") {
     "Account Rejected"
   );
 
-  await auth.signOut();
+  await signOut(auth);
 
   return;
 
