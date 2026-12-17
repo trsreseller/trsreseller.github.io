@@ -15,438 +15,18 @@
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 <style>
-
-.settings-container{
-    max-width:900px;
-    margin:25px auto;
-    padding:20px;
-}
-
-.settings-section{
-    background:#fff;
-    border-radius:16px;
-    padding:20px;
-    margin-bottom:25px;
-    box-shadow:0 4px 18px rgba(0,0,0,.06);
-}
-
-.settings-section h2{
-    margin:0 0 6px;
-    font-size:20px;
-}
-
-.settings-section > p{
-    margin:0 0 20px;
-    color:#777;
-    font-size:14px;
-}
-
-.form-grid{
-    display:grid;
-    grid-template-columns:1fr 180px auto;
-    gap:10px;
-    align-items:end;
-}
-
-.form-group{
-    display:flex;
-    flex-direction:column;
-    gap:7px;
-}
-
-.form-group label{
-    font-size:13px;
-    font-weight:600;
-}
-
-.form-group input{
-    width:100%;
-    box-sizing:border-box;
-    padding:12px;
-    border:1px solid #ddd;
-    border-radius:10px;
-    outline:none;
-}
-
-.form-group input:focus{
-    border-color:#2563eb;
-}
-
-.primary-btn{
-    height:44px;
-    padding:0 18px;
-    border:0;
-    border-radius:10px;
-    background:#2563eb;
-    color:#fff;
-    font-weight:600;
-    cursor:pointer;
-}
-
-.primary-btn:hover{
-    opacity:.9;
-}
-
-.settings-list{
-    margin-top:20px;
-}
-
-.settings-item{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:15px;
-    padding:15px;
-    margin-bottom:10px;
-    background:#f8fafc;
-    border:1px solid #e5e7eb;
-    border-radius:12px;
-}
-
-.settings-item-info{
-    min-width:0;
-}
-
-.settings-item-name{
-    font-size:16px;
-    font-weight:700;
-}
-
-.settings-item-price{
-    margin-top:5px;
-    color:#2563eb;
-    font-size:14px;
-}
-
-.settings-item-actions{
-    display:flex;
-    gap:8px;
-}
-
-.delete-btn,
-.edit-btn{
-    width:38px;
-    height:38px;
-    border:0;
-    border-radius:9px;
-    cursor:pointer;
-}
-
-.delete-btn{
-    background:#fee2e2;
-    color:#dc2626;
-}
-
-.edit-btn{
-    background:#dbeafe;
-    color:#2563eb;
-}
-
-
-/* =========================
-   COD SECTION
-========================= */
-
-.cod-box{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:15px;
-    padding:18px;
-    background:#f8fafc;
-    border:1px solid #e5e7eb;
-    border-radius:14px;
-}
-
-.cod-info h3{
-    margin:0 0 5px;
-}
-
-.cod-info p{
-    margin:0;
-    color:#777;
-    font-size:13px;
-}
-
-.status-badge{
-    display:inline-block;
-    margin-top:8px;
-    padding:4px 9px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:700;
-}
-
-.status-on{
-    background:#dcfce7;
-    color:#15803d;
-}
-
-.status-off{
-    background:#fee2e2;
-    color:#dc2626;
-}
-
-
-/* =========================
-   TOGGLE
-========================= */
-
-.switch{
-    position:relative;
-    display:inline-block;
-    width:54px;
-    height:30px;
-    flex-shrink:0;
-}
-
-.switch input{
-    opacity:0;
-    width:0;
-    height:0;
-}
-
-.slider{
-    position:absolute;
-    inset:0;
-    cursor:pointer;
-    background:#cbd5e1;
-    border-radius:30px;
-    transition:.25s;
-}
-
-.slider:before{
-    content:"";
-    position:absolute;
-    width:22px;
-    height:22px;
-    left:4px;
-    top:4px;
-    background:#fff;
-    border-radius:50%;
-    transition:.25s;
-    box-shadow:0 2px 5px rgba(0,0,0,.2);
-}
-
-.switch input:checked + .slider{
-    background:#22c55e;
-}
-
-.switch input:checked + .slider:before{
-    transform:translateX(24px);
-}
-
-
-/* =========================
-   PAYMENT FORM
-========================= */
-
-.payment-form{
-    display:none;
-    margin-top:20px;
-    padding:20px;
-    background:#f8fafc;
-    border:1px solid #e5e7eb;
-    border-radius:14px;
-}
-
-.payment-form.show{
-    display:block;
-}
-
-.payment-form h3{
-    margin-top:0;
-}
-
-.payment-form-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:15px;
-}
-
-.payment-form .full{
-    grid-column:1 / -1;
-}
-
-.payment-form input{
-    width:100%;
-    box-sizing:border-box;
-    padding:12px;
-    border:1px solid #ddd;
-    border-radius:10px;
-    outline:none;
-}
-
-.payment-form input:focus{
-    border-color:#2563eb;
-}
-
-.payment-options{
-    margin-top:18px;
-}
-
-.payment-options-title{
-    font-weight:700;
-    margin-bottom:10px;
-}
-
-.checkbox-option{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    padding:11px 0;
-    font-size:14px;
-}
-
-.checkbox-option input{
-    width:auto;
-}
-
-.form-buttons{
-    display:flex;
-    gap:10px;
-    margin-top:18px;
-}
-
-.cancel-btn{
-    height:44px;
-    padding:0 18px;
-    border:1px solid #ddd;
-    border-radius:10px;
-    background:#fff;
-    cursor:pointer;
-    font-weight:600;
-}
-
-
-/* =========================
-   PAYMENT METHODS
-========================= */
-
-.payment-method{
-    background:#f8fafc;
-    border:1px solid #e5e7eb;
-    border-radius:14px;
-    padding:16px;
-    margin-bottom:12px;
-}
-
-.payment-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:15px;
-}
-
-.payment-name{
-    font-size:17px;
-    font-weight:700;
-}
-
-.payment-logo-preview{
-    width:55px;
-    height:55px;
-    border-radius:10px;
-    background:#fff;
-    border:1px solid #e5e7eb;
-    object-fit:contain;
-    padding:5px;
-    box-sizing:border-box;
-}
-
-.payment-header-left{
-    display:flex;
-    align-items:center;
-    gap:12px;
-}
-
-.payment-options-list{
-    margin-top:14px;
-}
-
-.payment-option{
-    padding:7px 0;
-    font-size:14px;
-    color:#555;
-}
-
-.payment-option i{
-    color:#22c55e;
-    margin-right:6px;
-}
-
-.payment-page-link{
-    margin-top:8px;
-    font-size:12px;
-    color:#2563eb;
-    word-break:break-all;
-}
-
-.active-badge,
-.inactive-badge{
-    display:inline-block;
-    padding:4px 9px;
-    border-radius:20px;
-    font-size:11px;
-    font-weight:700;
-}
-
-.active-badge{
-    background:#dcfce7;
-    color:#15803d;
-}
-
-.inactive-badge{
-    background:#fee2e2;
-    color:#dc2626;
-}
-
-.empty-message{
-    padding:18px;
-    text-align:center;
-    background:#f8fafc;
-    border-radius:12px;
-    color:#777;
-}
-
-
-/* =========================
-   MOBILE
-========================= */
-
-@media(max-width:700px){
-
-    .settings-container{
-        padding:12px;
-        margin:15px auto;
-    }
-
-    .settings-section{
-        padding:15px;
-    }
-
-    .form-grid{
-        grid-template-columns:1fr;
-    }
-
-    .payment-form-grid{
-        grid-template-columns:1fr;
-    }
-
-    .payment-form .full{
-        grid-column:auto;
-    }
-
-    .settings-item{
-        align-items:flex-start;
-    }
-
-    .cod-box{
-        align-items:flex-start;
-    }
-
-}
-
+:root{--dp-ink:#17243b;--dp-muted:#718096;--dp-line:#e7edf5;--dp-blue:#2563eb;--dp-bg:#f4f7fc}*{box-sizing:border-box}body{background:var(--dp-bg)!important;color:var(--dp-ink);font-family:Inter,system-ui,sans-serif}
+.settings-container{width:calc(100% - 264px);max-width:none;margin:26px 0 0 264px;padding:0 30px 48px}.dp-page-intro{margin:0 0 22px}.dp-page-intro h1{margin:0;font-size:24px;font-weight:800}.dp-page-intro p{margin:7px 0 0;color:var(--dp-muted);font-size:13px}
+.dp-section{padding:23px!important;margin:0 0 18px!important;background:#fff;border:1px solid var(--dp-line)!important;border-radius:18px!important;box-shadow:0 8px 28px #14274a0e!important}.dp-section-heading{display:flex;align-items:center;gap:12px;margin:0 0 6px}.dp-section-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#edf4ff;color:var(--dp-blue);font-size:17px}.dp-section h2{margin:0;font-size:17px;font-weight:800}.dp-section>p{margin:0 0 20px 54px;color:var(--dp-muted);font-size:12.5px;line-height:1.6}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:12px;align-items:end}.form-group{display:flex;flex-direction:column;gap:7px;min-width:0}.form-group label{font-size:12px;font-weight:750;color:#43536d}.form-group input{width:100%;min-height:45px;padding:11px 13px;border:1px solid #dfe6f0;border-radius:11px;background:#fff;color:var(--dp-ink);font-size:13px;outline:none}.form-group input:focus{border-color:#8bb2ff;box-shadow:0 0 0 3px #2563eb1a}
+.primary-btn,.cancel-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:45px;padding:0 17px;border-radius:11px;font-size:12.5px;font-weight:750;cursor:pointer}.primary-btn{border:0;background:linear-gradient(105deg,#2563eb,#3478f6);color:#fff;box-shadow:0 5px 13px #2563eb26}.primary-btn:hover{background:#1d4ed8;transform:translateY(-1px)}.primary-btn:disabled{opacity:.55;cursor:not-allowed}.cancel-btn{border:1px solid var(--dp-line);background:#fff;color:#52627a}
+.settings-list{display:grid;gap:10px;margin-top:18px}.settings-item,.payment-method{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 16px;margin:0;background:#f9fbfe;border:1px solid var(--dp-line);border-radius:14px}.settings-item-info{min-width:0}.settings-item-name,.payment-name{font-size:14px;font-weight:800;overflow-wrap:anywhere}.settings-item-price{margin-top:5px;color:var(--dp-blue);font-size:12px;font-weight:700}.settings-item-actions,.payment-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.delete-btn,.edit-btn,.toggle-payment-btn{display:inline-flex;align-items:center;justify-content:center;width:39px;height:39px;border:0;border-radius:10px;cursor:pointer}.delete-btn{background:#fff0f0;color:#dc2626}.edit-btn{background:#eaf2ff;color:#2563eb}.toggle-payment-btn{width:auto;padding:0 12px;background:#edf8f1;color:#15803d;font-size:11px;font-weight:800}.toggle-payment-btn.is-off{background:#fff2e9;color:#c2410c}
+.cod-box{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 18px;background:#f9fbfe;border:1px solid var(--dp-line);border-radius:14px}.cod-info h3{margin:0 0 5px;font-size:14px;font-weight:800}.cod-info p{margin:0;color:var(--dp-muted);font-size:12px;line-height:1.5}.status-badge{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:5px 10px;border-radius:30px;font-size:10px;font-weight:850}.status-on,.active-badge{background:#e7f8ee;color:#15803d}.status-off,.inactive-badge{background:#fff0f0;color:#dc2626}.switch{position:relative;display:inline-block;width:54px;height:30px;flex:0 0 54px}.switch input{position:absolute;width:1px;height:1px;opacity:0}.slider{position:absolute;inset:0;border-radius:30px;background:#cbd5e1;cursor:pointer;transition:.2s}.slider:before{content:"";position:absolute;width:22px;height:22px;left:4px;top:4px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0002;transition:.2s}.switch input:checked+.slider{background:#22c55e}.switch input:checked+.slider:before{transform:translateX(24px)}.switch input:focus-visible+.slider{outline:3px solid #2563eb55;outline-offset:3px}
+.payment-add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}.payment-form{display:none;margin-top:18px;padding:20px;background:#f8faff;border:1px solid #dce8fb;border-radius:15px}.payment-form.show{display:block}.payment-form h3{margin:0 0 16px;font-size:15px;font-weight:800}.payment-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.payment-form .full{grid-column:1/-1}.payment-options{margin-top:18px}.payment-options-title{margin-bottom:8px;font-size:12px;font-weight:800}.checkbox-option{display:flex;align-items:center;gap:9px;padding:8px 0;color:#52627a;font-size:12px}.checkbox-option input{width:16px;height:16px;accent-color:var(--dp-blue)}.form-buttons{display:flex;gap:9px;margin-top:18px}
+.payment-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.payment-header-left{display:flex;align-items:center;gap:12px;min-width:0}.payment-logo-preview{width:49px;height:49px;flex:0 0 49px;object-fit:contain;padding:5px;border:1px solid var(--dp-line);border-radius:12px;background:#fff}.active-badge,.inactive-badge{display:inline-flex;margin-top:6px;padding:4px 8px;border-radius:30px;font-size:10px;font-weight:800}.payment-options-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.payment-option{padding:7px 10px;border-radius:8px;background:#eef5ff;color:#486080;font-size:11px}.payment-option i{margin-right:5px;color:#16a34a}.payment-page-link{margin-top:10px;color:var(--dp-blue);font-size:11px;overflow-wrap:anywhere}.empty-message{padding:22px;text-align:center;background:#f9fbfe;border:1px dashed #dbe4f0;border-radius:13px;color:var(--dp-muted);font-size:12px}
+@media(max-width:768px){.settings-container{width:100%;margin:18px 0 0;padding:0 14px 34px}.dp-page-intro h1{font-size:20px}.dp-section{padding:17px!important}.dp-section>p{margin-left:0}.form-grid{grid-template-columns:1fr 1fr}.form-grid .primary-btn{grid-column:1/-1}.payment-form-grid{grid-template-columns:1fr}.payment-form .full{grid-column:auto}}
+@media(max-width:520px){.settings-container{padding:0 11px 28px}.dp-page-intro h1{font-size:18px}.dp-section{padding:14px!important;border-radius:15px!important}.dp-section-heading{gap:9px}.dp-section-icon{width:37px;height:37px;flex-basis:37px;font-size:15px}.dp-section h2{font-size:15px}.form-grid,.payment-add-row{grid-template-columns:1fr}.form-grid .primary-btn{grid-column:auto}.settings-item,.payment-method{align-items:flex-start;padding:12px;gap:10px}.settings-item-actions,.payment-actions{gap:6px}.delete-btn,.edit-btn{width:35px;height:35px}.payment-header{flex-direction:column}.payment-actions{align-self:flex-end}.cod-box{padding:14px}.form-buttons{flex-wrap:wrap}.form-buttons button{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 
 </head>
@@ -484,19 +64,16 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 </header>
 
 
-<div class="settings-container">
+<div class="settings-container"><div class="dp-page-intro"><h1>Delivery &amp; Payment</h1><p>Manage delivery charges, cash on delivery and customer payment options.</p></div>
 
 
 <!-- =========================
      DELIVERY AREA
 ========================= -->
 
-<section class="settings-section">
+<section class="settings-section dp-section">
 
-<h2>
-<i class="fas fa-truck"></i>
-Delivery Areas
-</h2>
+<div class="dp-section-heading"><span class="dp-section-icon"><i class="fas fa-truck"></i></span><h2>Delivery Areas</h2></div>
 
 <p>
 Set delivery areas and their charges.
@@ -538,6 +115,7 @@ min="0"
 
 <button
 id="addDeliveryBtn"
+type="button"
 class="primary-btn"
 >
 
@@ -569,10 +147,7 @@ Loading...
 
 <section class="settings-section">
 
-<h2>
-<i class="fas fa-money-bill-wave"></i>
-Cash on Delivery
-</h2>
+<div class="dp-section-heading"><span class="dp-section-icon"><i class="fas fa-money-bill-wave"></i></span><h2>Cash on Delivery</h2></div>
 
 <p>
 Cash on Delivery is built into the checkout system. You only need to turn it ON or OFF.
@@ -627,10 +202,7 @@ checked
 
 <section class="settings-section">
 
-<h2>
-<i class="fas fa-credit-card"></i>
-Advance Payment Methods
-</h2>
+<div class="dp-section-heading"><span class="dp-section-icon"><i class="fas fa-credit-card"></i></span><h2>Advance Payment Methods</h2></div>
 
 <p>
 Add bKash, Nagad, Rocket, Bank or any other payment method.
@@ -659,6 +231,7 @@ placeholder="Example: bKash"
 
 <button
 id="addPaymentBtn"
+type="button"
 class="primary-btn"
 >
 
@@ -782,6 +355,7 @@ Full Payment in Advance
 
 <button
 id="savePaymentBtn"
+type="button"
 class="primary-btn"
 >
 
@@ -792,6 +366,7 @@ Save Payment Method
 
 <button
 id="cancelPaymentBtn"
+type="button"
 class="cancel-btn"
 >
 
@@ -826,7 +401,7 @@ Loading payment methods...
 
 <script
 type="module"
-src="delivery-payment.js?v=20261217-admin-guard">
+src="delivery-payment.js?v=20261217-delivery-audit">
 </script>
 
 
