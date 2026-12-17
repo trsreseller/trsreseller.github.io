@@ -134,6 +134,59 @@ const productPrice =
 const productDescription =
     document.getElementById("productDescription");
 
+const copyProductDescriptionBtn =
+    document.getElementById("copyProductDescriptionBtn");
+
+let currentProductDescription = "";
+
+if (copyProductDescriptionBtn) {
+    copyProductDescriptionBtn.addEventListener("click", async () => {
+        const description = currentProductDescription.trim();
+
+        if (!description || description === "No Description") {
+            return;
+        }
+
+        const buttonLabel = copyProductDescriptionBtn.querySelector("span");
+        const originalLabel = buttonLabel ? buttonLabel.textContent : "Copy";
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(description);
+            } else {
+                const temporaryField = document.createElement("textarea");
+                temporaryField.value = description;
+                temporaryField.setAttribute("readonly", "");
+                temporaryField.style.position = "fixed";
+                temporaryField.style.opacity = "0";
+                temporaryField.style.pointerEvents = "none";
+                document.body.appendChild(temporaryField);
+                temporaryField.select();
+                temporaryField.setSelectionRange(0, temporaryField.value.length);
+                const copied = document.execCommand("copy");
+                temporaryField.remove();
+                if (!copied) throw new Error("Copy command was not successful");
+            }
+
+            copyProductDescriptionBtn.classList.add("copied");
+            if (buttonLabel) buttonLabel.textContent = "Copied!";
+            copyProductDescriptionBtn.setAttribute("aria-label", "Description copied");
+
+            window.setTimeout(() => {
+                copyProductDescriptionBtn.classList.remove("copied");
+                if (buttonLabel) buttonLabel.textContent = originalLabel;
+                copyProductDescriptionBtn.setAttribute("aria-label", "Copy product description");
+            }, 1800);
+        } catch (error) {
+            console.error("Product description copy failed:", error);
+            if (buttonLabel) buttonLabel.textContent = "Try Again";
+            window.setTimeout(() => {
+                if (buttonLabel) buttonLabel.textContent = originalLabel;
+            }, 1800);
+        }
+    });
+}
+
 const variantContainer =
     document.getElementById("variantContainer");
 
@@ -1495,9 +1548,14 @@ function renderProduct(
 
     if (productDescription) {
 
+        currentProductDescription = String(product.description || "").trim();
         productDescription.innerText =
-            product.description ||
+            currentProductDescription ||
             "No Description";
+
+        if (copyProductDescriptionBtn) {
+            copyProductDescriptionBtn.disabled = !currentProductDescription;
+        }
 
     }
 
