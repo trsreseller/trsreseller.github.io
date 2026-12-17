@@ -5491,3 +5491,20 @@ td{color:#34445e;font-size:13px}
 @media(min-width:769px){
   .admin-header{margin-left:264px!important;width:calc(100% - 264px)!important}
 }
+
+
+/* Dedicated settings page uses the same persistent admin rail */
+@media(min-width:769px){
+  .settings-container{
+    max-width:none!important;
+    width:calc(100% - 264px)!important;
+    margin:28px 0 0 264px!important;
+    padding:0 30px 45px!important;
+  }
+}
+@media(max-width:768px){
+  .settings-container{
+    width:100%!important;margin:18px 0 0!important;
+    padding:0 14px 32px!important;
+  }
+}
