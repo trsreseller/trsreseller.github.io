@@ -2409,6 +2409,8 @@ function getOrderProfit(
 
         order.profitTotal,
 
+        order.totalProfit,
+
         order.profit,
 
         order.resellerProfit,
