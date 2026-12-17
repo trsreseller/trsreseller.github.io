@@ -8,8 +8,12 @@
 // LOGIN CHECK — PRODUCT PAGE
 // =====================================================
 
-const isLoggedIn =
-    localStorage.getItem("resellerLoggedIn") === "true";
+let isLoggedIn = false;
+try {
+    isLoggedIn = localStorage.getItem("resellerLoggedIn") === "true";
+} catch {
+    isLoggedIn = false;
+}
 
 if (!isLoggedIn) {
 
@@ -30,7 +34,7 @@ if (!isLoggedIn) {
                 </p>
 
                 <a
-                    href="reseller-/login/"
+                    href="/reseller-login/"
                     class="login-required-btn"
                 >
                     <i class="fas fa-right-to-bracket"></i>
@@ -38,7 +42,7 @@ if (!isLoggedIn) {
                 </a>
 
                 <a
-                    href="index.html"
+                    href="/"
                     class="login-required-back"
                 >
                     Back to Home
@@ -1032,16 +1036,18 @@ function setupSidebar() {
                 closeSidebar();
 
 
-                const loggedIn =
-                    localStorage.getItem(
-                        "resellerLoggedIn"
-                    ) === "true";
+                let loggedIn = false;
+                try {
+                    loggedIn = localStorage.getItem("resellerLoggedIn") === "true";
+                } catch {
+                    loggedIn = false;
+                }
 
 
                 window.location.href =
                     loggedIn
                         ? "/resellers/"
-                        : "reseller-/login/";
+                        : "/reseller-login/";
 
             }
         );
@@ -1469,14 +1475,23 @@ renderProductVideos(product);
     // PRODUCT IMAGES
     // ===============================
 
-    productImages =
-        Array.isArray(
-            product.images
-        )
-            ? product.images.filter(
-                image => image
-            )
-            : [];
+    const rawImages = [
+        ...(Array.isArray(product.images) ? product.images : []),
+        ...(Array.isArray(product.imageUrls) ? product.imageUrls : []),
+        product.image,
+        product.imageUrl
+    ];
+
+    productImages = [...new Set(rawImages
+        .map(image => String(image || "").trim())
+        .filter(image => {
+            try {
+                const url = new URL(image, window.location.origin);
+                return url.protocol === "http:" || url.protocol === "https:";
+            } catch {
+                return false;
+            }
+        }))];
 
 
     currentImageIndex =
@@ -1718,12 +1733,11 @@ function updateMainImage() {
     if (!mainImage) return;
 
 
-    if (
-        productImages.length === 0
-    ) {
-
+    if (productImages.length === 0) {
+        mainImage.removeAttribute("src");
+        mainImage.alt = "Product image unavailable";
+        updateArrowButtons();
         return;
-
     }
 
 
@@ -2202,29 +2216,8 @@ function getSelectedVariants() {
 
 function getTotalAdminPrice() {
 
-    const qty =
-        Math.max(
-            1,
-            Number(
-                qtyInput?.value ||
-                1
-            )
-        );
-
-
-    const variantExtra =
-        getSelectedVariantExtraPrice();
-
-
-    const pricePerPiece =
-        unitPrice +
-        variantExtra;
-
-
-    return (
-        pricePerPiece *
-        qty
-    );
+    const variantExtra = getSelectedVariantExtraPrice();
+    return Math.max(0, unitPrice + variantExtra);
 
 }
 
@@ -2314,8 +2307,7 @@ function updateProfit() {
 
 
     const profit =
-        sellingPrice -
-        totalAdminPrice;
+        (sellingPrice - totalAdminPrice) * Math.max(1, Number(qtyInput?.value || 1));
 
 
     if (profit < 0) {
@@ -2595,8 +2587,7 @@ function createOrderItem() {
             "",
 
         image:
-            currentProduct.images?.[0] ||
-            "",
+            productImages[0] || "",
 
         unitPrice:
             unitPrice,
@@ -2608,7 +2599,7 @@ function createOrderItem() {
             sellingPrice,
 
         profit:
-            profit,
+            sellingPrice - totalAdminPrice,
 
         qty:
             qty,
@@ -2640,12 +2631,13 @@ if (addCartBtn) {
             }
 
 
-            let cart =
-                JSON.parse(
-                    localStorage.getItem(
-                        "cart"
-                    )
-                ) || [];
+            let cart = [];
+            try {
+                const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
+                cart = Array.isArray(savedCart) ? savedCart : [];
+            } catch {
+                cart = [];
+            }
 
 
             const item =
@@ -2724,12 +2716,13 @@ if (orderBtn) {
 
 function updateCartBadge() {
 
-    const cart =
-        JSON.parse(
-            localStorage.getItem(
-                "cart"
-            )
-        ) || [];
+    let cart = [];
+    try {
+        const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
+        cart = Array.isArray(savedCart) ? savedCart : [];
+    } catch {
+        cart = [];
+    }
 
 
     const badge =
