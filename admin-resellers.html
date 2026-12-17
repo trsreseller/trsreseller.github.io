@@ -10,6 +10,7 @@
 
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="admin.css?v=20261217-modern">
+<link rel="stylesheet" href="reseller-management.css?v=20261217-audit">
 
 <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -89,9 +90,20 @@ Reseller Management
 </header>
 
 
-<div class="admin-container reseller-page">
+<main class="admin-container reseller-page">
 
+<div class="reseller-page-heading">
+  <div>
+    <p class="reseller-eyebrow">ACCOUNT CONTROL</p>
+    <h1>Manage your reseller accounts</h1>
+    <p class="reseller-page-subtitle">Search, review profiles, update wallet balances and manage account status.</p>
+  </div>
+  <button type="button" id="refreshResellers" class="reseller-refresh-btn">
+    <i class="fas fa-rotate-right"></i><span>Refresh</span>
+  </button>
+</div>
 
+<div class="reseller-toolbar">
 <div class="reseller-search-box">
 
 <i class="fas fa-search"></i>
@@ -153,12 +165,11 @@ All Resellers
 </div>
 
 
-<div id="resellerList"
-class="reseller-grid">
-
 </div>
 
-</div>
+<div id="resellerList" class="reseller-grid" aria-live="polite"></div>
+
+</main>
 
 
 <div
@@ -183,7 +194,7 @@ class="close-reseller-modal">
 
 
 <script type="module"
-src="admin-resellers.js?v=20261217-admin-guard"></script>
+src="admin-resellers.js?v=20261217-reseller-audit"></script>
 
 
 <script>
