@@ -437,6 +437,14 @@ if (saveBtn) {
           }
         );
 
+        // Update the shared header/footer immediately without waiting for reload.
+        window.dispatchEvent(new CustomEvent("trs:website-logo-updated", {
+          detail: {
+            logo: logo,
+            footerLogo: footerLogo
+          }
+        }));
+
 
         // ==========================
         // SUCCESS
