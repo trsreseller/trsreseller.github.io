@@ -2305,42 +2305,41 @@ async function changeStatus(
     // =============================================
 
     if (
-        order.profitAddedToWallet ===
-        true &&
-        (
-            newStatus ===
-                "Cancelled" ||
-            newStatus ===
-                "Returned"
-        )
+        order.profitAddedToWallet === true &&
+        order.walletProfitReversed !== true &&
+        (newStatus === "Cancelled" || newStatus === "Returned")
     ) {
+        const confirmChange = confirm(
+            "এই order-এর profit reseller wallet-এ যোগ হয়েছে।\n\n" +
+            "Status পরিবর্তন করলে profit wallet থেকে automatically debit করা হবে। " +
+            "Wallet-এ পর্যাপ্ত balance না থাকলে status পরিবর্তন হবে না।\n\n" +
+            "আপনি কি চালিয়ে যেতে চান?"
+        );
 
-        const confirmChange =
-            confirm(
-
-                "এই order-এর profit ইতিমধ্যে reseller wallet-এ যোগ হয়েছে।\n\n" +
-
-                "এই order-কে " +
-                newStatus +
-                " করলে Wallet-এর টাকা automatically reverse করা হবে না।\n\n" +
-
-                "আপনি কি নিশ্চিতভাবে status পরিবর্তন করতে চান?"
-
-            );
-
-
-        if (
-            !confirmChange
-        ) {
-
-            await openDetails(
-                id
-            );
-
+        if (!confirmChange) {
+            await openDetails(id);
             return;
-
         }
 
+        try {
+            await reverseOrderProfitAndUpdateStatus(id, newStatus);
+            const localOrder = allOrders.find(item => item.internalId === id);
+            if (localOrder) {
+                localOrder.status = newStatus;
+                localOrder.__status = newStatus;
+                localOrder.profitAddedToWallet = false;
+                localOrder.walletProfitReversed = true;
+            }
+            updateSummary();
+            renderOrders();
+            writeCache(ORDERS_CACHE_KEY, allOrders);
+            if (orderModal?.classList.contains("show")) await openDetails(id);
+            alert("Order status updated and wallet profit reversed successfully.");
+        } catch (error) {
+            console.error("Wallet profit reversal failed:", error);
+            alert("Wallet profit reverse করা যায়নি।\n\n" + (error.message || "Unknown error"));
+        }
+        return;
     }
 
 
@@ -2394,6 +2393,110 @@ async function changeStatus(
 
     }
 
+}
+
+
+// =====================================================
+// REVERSE WALLET PROFIT WHEN A DELIVERED ORDER IS CANCELLED/RETURNED
+// =====================================================
+
+async function reverseOrderProfitAndUpdateStatus(orderId, newStatus) {
+    const orderRef = doc(db, "orders", orderId);
+    const walletTransactionRef = doc(db, "walletTransactions", orderId);
+
+    await runTransaction(db, async transaction => {
+        const orderSnapshot = await transaction.get(orderRef);
+        if (!orderSnapshot.exists()) throw new Error("Order document পাওয়া যায়নি।");
+
+        const order = orderSnapshot.data() || {};
+        if (order.status === newStatus) return;
+
+        if (order.profitAddedToWallet !== true || order.walletProfitReversed === true) {
+            transaction.update(orderRef, { status: newStatus });
+            return;
+        }
+
+        const uid = getResellerUID(order);
+        if (!uid) throw new Error("এই order-এর reseller UID পাওয়া যায়নি।");
+
+        const resellerRef = doc(db, "resellers", uid);
+        const walletRef = doc(db, "wallets", uid);
+
+        const [resellerSnapshot, walletSnapshot] = await Promise.all([
+            transaction.get(resellerRef),
+            transaction.get(walletRef)
+        ]);
+
+        if (!resellerSnapshot.exists()) throw new Error("Reseller profile পাওয়া যায়নি।");
+
+        const reseller = resellerSnapshot.data() || {};
+        const wallet = walletSnapshot.exists() ? walletSnapshot.data() : {};
+        const profit = roundMoney(Number(order.walletProfit ?? getOrderProfit(order)) || 0);
+
+        if (!Number.isFinite(profit) || profit < 0) {
+            throw new Error("Order-এর wallet profit সঠিক নয়।");
+        }
+
+        const currentBalance = Number(
+            reseller.wallet ?? reseller.balance ?? wallet.balance ?? 0
+        );
+
+        if (!Number.isFinite(currentBalance) || currentBalance < profit) {
+            throw new Error(
+                "Reseller wallet-এ পর্যাপ্ত balance নেই। বর্তমান balance ৳" +
+                formatMoney(currentBalance) +
+                ", reverse করতে প্রয়োজন ৳" + formatMoney(profit) +
+                "। Balance সমন্বয় না করে order status পরিবর্তন করা হয়নি।"
+            );
+        }
+
+        const newBalance = roundMoney(currentBalance - profit);
+        const oldEarnings = Number(
+            wallet.totalEarnings ?? reseller.totalEarnings ?? reseller.totalProfit ?? 0
+        ) || 0;
+        const newTotalEarnings = Math.max(0, roundMoney(oldEarnings - profit));
+        const totalWithdrawn = Number(
+            wallet.totalWithdrawn ?? reseller.totalWithdrawn ?? 0
+        ) || 0;
+
+        transaction.update(resellerRef, {
+            wallet: newBalance,
+            balance: newBalance,
+            totalEarnings: newTotalEarnings,
+            walletUpdatedAt: new Date()
+        });
+
+        transaction.set(walletRef, {
+            balance: newBalance,
+            totalEarnings: newTotalEarnings,
+            totalWithdrawn,
+            updatedAt: new Date()
+        }, { merge: true });
+
+        transaction.set(walletTransactionRef, {
+            transactionId: "WALLET-" + orderId,
+            type: "order_profit_reversal",
+            direction: "debit",
+            resellerId: uid,
+            uid,
+            orderId,
+            profit: -profit,
+            amount: -profit,
+            previousBalance: currentBalance,
+            newBalance,
+            status: "reversed",
+            reversedAt: new Date(),
+            description: "Wallet profit reversed for cancelled/returned order"
+        }, { merge: true });
+
+        transaction.update(orderRef, {
+            status: newStatus,
+            profitAddedToWallet: false,
+            walletProfitReversed: true,
+            walletProfitReversedAt: new Date(),
+            walletReversalTransactionId: "WALLET-" + orderId
+        });
+    });
 }
 
 
@@ -2565,8 +2668,8 @@ async function deliverOrderAndAddProfit(
                 // =========================================
 
                 if (
-                    order.profitAddedToWallet ===
-                    true
+                    order.profitAddedToWallet === true &&
+                    order.walletProfitReversed !== true
                 ) {
 
                     transaction.update(
@@ -2587,7 +2690,8 @@ async function deliverOrderAndAddProfit(
                 // =========================================
 
                 if (
-                    walletTransactionSnapshot.exists()
+                    walletTransactionSnapshot.exists() &&
+                    order.walletProfitReversed !== true
                 ) {
 
                     transaction.update(
@@ -2782,6 +2886,9 @@ async function deliverOrderAndAddProfit(
 
                         profitAddedToWallet:
                             true,
+
+                        walletProfitReversed:
+                            false,
 
                         walletProfit:
                             profit,
