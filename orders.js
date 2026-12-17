@@ -12,6 +12,7 @@ import {
 import {
     collection,
     getDocs,
+    getDoc,
     doc,
     updateDoc,
     deleteDoc,
@@ -835,58 +836,6 @@ async function loadResellerInformation() {
 
 
     // =============================================
-    // LOAD ONLY MISSING RESELLERS
-    // =============================================
-
-    if (
-        missingUIDs.length > 0
-    ) {
-
-        const results =
-            await Promise.all(
-                missingUIDs.map(
-                    async (uid) => {
-
-                        try {
-
-                            const snapshot =
-                                await getDocs(
-                                    collection(
-                                        db,
-                                        "resellers"
-                                    )
-                                );
-
-                            return {
-                                uid,
-                                snapshot
-                            };
-
-                        } catch (error) {
-
-                            return {
-                                uid,
-                                error
-                            };
-
-                        }
-
-                    }
-                )
-            );
-
-        /*
-         * This block is intentionally not used
-         * for normal reseller lookup.
-         *
-         * We use direct document reads below
-         * to avoid downloading the entire collection.
-         */
-
-    }
-
-
-    // =============================================
     // DIRECT RESELLER DOCUMENT READS
     // PARALLEL
     // =============================================
@@ -911,20 +860,9 @@ async function loadResellerInformation() {
 
                         try {
 
-                            const snapshot =
-                                await import(
-                                    "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js"
-                                )
-                                    .then(
-                                        module =>
-                                            module.getDoc(
-                                                doc(
-                                                    db,
-                                                    "resellers",
-                                                    uid
-                                                )
-                                            )
-                                    );
+                            const snapshot = await getDoc(
+                                doc(db, "resellers", uid)
+                            );
 
 
                             if (
@@ -1171,370 +1109,37 @@ function renderOrders() {
 // CREATE ORDER CARD
 // =====================================================
 
-function createOrderCard(
-    order
-) {
-
-    const uid =
-        order.__resellerUID ||
-        getResellerUID(
-            order
-        );
-
-
-    const reseller =
-        resellerCache[
-            uid
-        ] ||
-        {};
-
-
-    const status =
-        order.__status ||
-        order.status ||
-        "Pending";
-
-
-    const statusClass =
-        getStatusClass(
-            status
-        );
-
-
-    const resellerName =
-        reseller.pageName ||
-        reseller.shopName ||
-        reseller.fullName ||
-        reseller.name ||
-        "Reseller";
-
-
-    const resellerLogo =
-        reseller.pageLogo ||
-        reseller.logo ||
-        reseller.profileLogo ||
-        reseller.profileImage ||
-        "";
-
-
-    const productCount =
-        Array.isArray(
-            order.products
-        )
-            ? order.products.length
-            : 0;
-
-
-    const total =
-        getNumber(
-            order.customerTotal,
-            order.totalAmount,
-            order.total
-        );
-
-
-    const paymentMethod =
-        order.paymentMethod ||
-        order.paymentType ||
-        "Payment";
-
-
-    const paymentStatus =
-        order.paymentStatus ||
-        "Pending";
-
+function createOrderCard(order) {
+    const uid = order.__resellerUID || getResellerUID(order);
+    const reseller = resellerCache[uid] || {};
+    const status = order.__status || order.status || "Pending";
+    const statusClass = getStatusClass(status);
+    const resellerName = reseller.pageName || reseller.shopName || reseller.fullName || reseller.name || "Reseller";
+    const products = Array.isArray(order.products) ? order.products : [];
+    const itemCount = products.reduce((sum, item) => sum + getNumber(item.qty, item.quantity, 1), 0);
+    const total = getNumber(order.customerTotal, order.totalAmount, order.total);
+    const displayId = order.orderId ? "#" + escapeHTML(order.orderId) : "Order ID Pending";
+    const date = formatDate(order.createdAt || order.orderDate || order.date || order.timestamp);
 
     return `
-
-        <article class="order-card">
-
-            <div class="order-card-top">
-
-                <div class="reseller-info">
-
-                    <div class="reseller-logo">
-
-                        ${
-                            resellerLogo
-                            ?
-                            `
-                            <img
-                                src="${escapeAttribute(
-                                    resellerLogo
-                                )}"
-                                alt="Reseller"
-                                loading="lazy"
-                                decoding="async"
-                            >
-                            `
-                            :
-                            `
-                            <i class="fas fa-store"></i>
-                            `
-                        }
-
-                    </div>
-
-
-                    <div>
-
-                        <strong>
-                            ${escapeHTML(
-                                resellerName
-                            )}
-                        </strong>
-
-                        <span>
-                            Reseller
-                        </span>
-
-                    </div>
-
+        <article class="order-card order-compact-card" data-order-id="${escapeAttribute(order.internalId)}"
+            role="button" tabindex="0" aria-label="View order ${escapeAttribute(order.orderId || order.internalId)}">
+            <div class="order-compact-main">
+                <div class="order-compact-icon"><i class="fas fa-receipt"></i></div>
+                <div class="order-compact-info">
+                    <strong class="order-compact-id">${displayId}</strong>
+                    <span class="order-compact-date"><i class="far fa-calendar"></i> ${escapeHTML(date)}</span>
+                    <small>${escapeHTML(resellerName)} · ${itemCount} item(s)</small>
                 </div>
-
-
-                <div class="order-date">
-
-                    ${formatDate(
-                        order.createdAt ||
-                        order.orderDate ||
-                        order.date ||
-                        order.timestamp
-                    )}
-
-                </div>
-
             </div>
-
-
-            <div class="order-id-section">
-
-                <div>
-
-                    <small>
-                        Order ID
-                    </small>
-
-                    <strong>
-
-                        ${
-                            order.orderId
-                            ?
-                            escapeHTML(
-                                order.orderId
-                            )
-                            :
-                            `
-                            <span class="not-assigned">
-                                Not Assigned
-                            </span>
-                            `
-                        }
-
-                    </strong>
-
-                </div>
-
-
-                <span
-                    class="status-badge ${statusClass}"
-                >
-
-                    ${escapeHTML(
-                        status
-                    )}
-
-                </span>
-
+            <div class="order-compact-side">
+                <strong class="order-compact-total">৳${formatMoney(total)}</strong>
+                <span class="status-badge ${statusClass}">${escapeHTML(status)}</span>
             </div>
-
-
-            <div class="customer-preview">
-
-                <div class="customer-main">
-
-                    <strong>
-                        ${escapeHTML(
-                            order.customerName ||
-                            "No Name"
-                        )}
-                    </strong>
-
-                    <span>
-
-                        <i class="fas fa-phone"></i>
-
-                        ${escapeHTML(
-                            order.customerPhone ||
-                            "No Phone"
-                        )}
-
-                    </span>
-
-                </div>
-
-
-                <div class="customer-address">
-
-                    <i class="fas fa-location-dot"></i>
-
-                    ${escapeHTML(
-                        order.customerAddress ||
-                        "No Address"
-                    )}
-
-                </div>
-
-            </div>
-
-
-            <div class="order-info-grid">
-
-                <div>
-
-                    <span>
-                        Products
-                    </span>
-
-                    <strong>
-                        ${productCount}
-                    </strong>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        Product Total
-                    </span>
-
-                    <strong>
-
-                        ৳${formatMoney(
-                            getNumber(
-                                order.productTotal,
-                                order.customerTotal
-                            )
-                        )}
-
-                    </strong>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        Delivery
-                    </span>
-
-                    <strong>
-
-                        ৳${formatMoney(
-                            order.deliveryCharge ||
-                            0
-                        )}
-
-                    </strong>
-
-                </div>
-
-
-                <div>
-
-                    <span>
-                        Total
-                    </span>
-
-                    <strong class="total-price">
-
-                        ৳${formatMoney(
-                            total
-                        )}
-
-                    </strong>
-
-                </div>
-
-            </div>
-
-
-            <div class="payment-preview">
-
-                <span>
-
-                    <i class="fas fa-credit-card"></i>
-
-                    ${escapeHTML(
-                        paymentMethod
-                    )}
-
-                </span>
-
-
-                <span>
-
-                    ${escapeHTML(
-                        paymentStatus
-                    )}
-
-                </span>
-
-            </div>
-
-
-            <div class="order-actions">
-
-                <button
-                    class="details-btn"
-                    data-id="${escapeAttribute(
-                        order.internalId
-                    )}"
-                >
-
-                    <i class="fas fa-eye"></i>
-
-                    Details
-
-                </button>
-
-
-                <button
-                    class="order-id-btn"
-                    data-id="${escapeAttribute(
-                        order.internalId
-                    )}"
-                >
-
-                    <i class="fas fa-pen"></i>
-
-                    Order ID
-
-                </button>
-
-
-                <button
-                    class="delete-btn"
-                    data-id="${escapeAttribute(
-                        order.internalId
-                    )}"
-                >
-
-                    <i class="fas fa-trash"></i>
-
-                    Delete
-
-                </button>
-
-            </div>
-
+            <span class="order-compact-arrow" aria-hidden="true"><i class="fas fa-chevron-right"></i></span>
         </article>
-
     `;
-
 }
-
 
 // =====================================================
 // SUMMARY
@@ -1885,6 +1490,12 @@ async function openDetails(
 
                 </div>
 
+            </div>
+
+            <div class="order-modal-actions">
+                <button type="button" class="modal-delete-order-btn" data-id="${escapeAttribute(order.internalId)}">
+                    <i class="fas fa-trash"></i> Delete Order
+                </button>
             </div>
 
         </section>
@@ -2593,12 +2204,12 @@ async function saveOrderId(
         );
 
 
+        renderOrders();
+        await openDetails(id);
+
         alert(
             "Order ID saved successfully."
         );
-
-
-        renderOrders();
 
 
     } catch (error) {
@@ -2757,15 +2368,11 @@ async function changeStatus(
 
 
         updateSummary();
-
         renderOrders();
-
-
-        writeCache(
-            ORDERS_CACHE_KEY,
-            allOrders
-        );
-
+        writeCache(ORDERS_CACHE_KEY, allOrders);
+        if (orderModal?.classList.contains("show")) {
+            await openDetails(id);
+        }
 
         alert(
             "Status updated successfully."
@@ -3475,6 +3082,15 @@ document.addEventListener(
     async (event) => {
 
         // =============================================
+        // COMPACT ORDER CARD
+        // =============================================
+        const orderCard = event.target.closest(".order-compact-card");
+        if (orderCard && !event.target.closest("button, a, input, select, textarea")) {
+            await openDetails(orderCard.dataset.orderId);
+            return;
+        }
+
+        // =============================================
         // DETAILS
         // =============================================
 
@@ -3552,6 +3168,18 @@ document.addEventListener(
 
 
         // =============================================
+        // DELETE FROM ORDER DETAILS
+        // =============================================
+        const modalDeleteBtn = event.target.closest(".modal-delete-order-btn");
+        if (modalDeleteBtn) {
+            await deleteOrder(modalDeleteBtn.dataset.id);
+            if (!allOrders.some(item => item.internalId === modalDeleteBtn.dataset.id)) {
+                orderModal?.classList.remove("show");
+            }
+            return;
+        }
+
+        // =============================================
         // SAVE ORDER ID
         // =============================================
 
@@ -3573,6 +3201,16 @@ document.addEventListener(
 
     }
 );
+
+
+// Keyboard access for compact order cards.
+orderList?.addEventListener("keydown", async event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest(".order-compact-card");
+    if (!card) return;
+    event.preventDefault();
+    await openDetails(card.dataset.orderId);
+});
 
 
 // =====================================================
@@ -3620,9 +3258,7 @@ if (closeModal) {
         "click",
         () => {
 
-            orderModal.classList.remove(
-                "show"
-            );
+            orderModal.classList.remove("show");
 
         }
     );
@@ -3641,9 +3277,7 @@ if (orderModal) {
                 orderModal
             ) {
 
-                orderModal.classList.remove(
-                    "show"
-                );
+                orderModal.classList.remove("show");
 
             }
 
@@ -3651,6 +3285,13 @@ if (orderModal) {
     );
 
 }
+
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && orderModal?.classList.contains("show")) {
+        orderModal.classList.remove("show");
+    }
+});
 
 
 // =====================================================
