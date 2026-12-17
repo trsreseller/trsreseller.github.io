@@ -1079,13 +1079,7 @@ document.addEventListener(
             return;
 
 
-        if (
-            (
-                order.status ||
-                "Pending"
-            ) !==
-            "Pending"
-        ) {
+        if (normalizeStatus(order.status || "Pending") !== "pending") {
 
             alert(
                 "এই order আর cancel করা যাবে না।"
@@ -1305,7 +1299,9 @@ async function downloadInvoice(
             image;
 
 
+        document.body.appendChild(link);
         link.click();
+        link.remove();
 
 
     } catch (error) {
@@ -1422,7 +1418,8 @@ function createInvoice(
     const productTotal =
         getNumber(
             order.productTotal,
-            order.customerTotal
+            order.productsSubtotal,
+            order.subtotal
         );
 
 
@@ -1745,12 +1742,7 @@ function createInvoice(
                                         );
 
 
-                                    const price =
-                                        getNumber(
-                                            product.sellingPrice,
-                                            product.price,
-                                            product.salePrice
-                                        );
+                                    const price = getProductPrice(product);
 
 
                                     return `
@@ -1972,6 +1964,7 @@ function getPaymentType(
 
 
     return (
+        order.paymentProvider ||
         order.paymentMethod ||
         "Not specified"
     );
@@ -2036,107 +2029,35 @@ function loadHtml2Canvas() {
    STATUS CLASS
 ===================================================== */
 
-function getStatusClass(
-    status
-) {
-
-    switch (status) {
-
-        case "Processing":
-            return "status-processing";
-
-        case "Confirmed":
-            return "status-processing";
-
-        case "Shipped":
-            return "status-processing";
-
-        case "Delivered":
-            return "status-delivered";
-
-        case "Cancelled":
-            return "status-cancelled";
-
-        case "Returned":
-            return "status-cancelled";
-
-        default:
-            return "status-pending";
-
-    }
-
+function normalizeStatus(status) {
+    const value = String(status || 'Pending').trim().toLowerCase();
+    if (value === 'canceled') return 'cancelled';
+    if (value === 'complete' || value === 'completed') return 'delivered';
+    return value || 'pending';
 }
 
+function getStatusClass(status) {
+    const value = normalizeStatus(status);
+    if (['processing', 'confirmed', 'shipped'].includes(value)) return 'status-processing';
+    if (value === 'delivered') return 'status-delivered';
+    if (['cancelled', 'returned', 'rejected'].includes(value)) return 'status-cancelled';
+    return 'status-pending';
+}
 
 /* =====================================================
    DATE VALUE
 ===================================================== */
 
-function getDateValue(
-    value
-) {
-
-    if (!value)
-        return 0;
-
-
-    if (
-        typeof value.toMillis ===
-        "function"
-    ) {
-
-        return value.toMillis();
-
-    }
-
-
-    if (
-        typeof value.toDate ===
-        "function"
-    ) {
-
-        return value.toDate().getTime();
-
-    }
-
-
-    if (
-        value.seconds !==
-        undefined
-    ) {
-
-        return (
-            Number(
-                value.seconds
-            ) *
-            1000
-        );
-
-    }
-
-
-    if (
-        value instanceof Date
-    ) {
-
-        return value.getTime();
-
-    }
-
-
-    const date =
-        new Date(
-            value
-        );
-
-
-    return (
-        date.getTime() ||
-        0
-    );
-
+function getDateValue(value) {
+    if (!value) return 0;
+    if (typeof value.toMillis === 'function') return value.toMillis();
+    if (typeof value.toDate === 'function') return value.toDate().getTime();
+    if (value.seconds !== undefined || value._seconds !== undefined) return Number(value.seconds ?? value._seconds) * 1000;
+    if (value instanceof Date) return value.getTime();
+    if (typeof value === 'number') return value < 1000000000000 ? value * 1000 : value;
+    const parsed = new Date(value).getTime();
+    return Number.isFinite(parsed) ? parsed : 0;
 }
-
 
 /* =====================================================
    DATE
@@ -2187,49 +2108,14 @@ function formatDate(
    NUMBER
 ===================================================== */
 
-function getNumber(
-    ...values
-) {
-
-    for (
-        const value of
-        values
-    ) {
-
-        if (
-            value !==
-                undefined &&
-            value !==
-                null &&
-            value !==
-                ""
-        ) {
-
-            const number =
-                Number(
-                    value
-                );
-
-
-            if (
-                Number.isFinite(
-                    number
-                )
-            ) {
-
-                return number;
-
-            }
-
-        }
-
+function getNumber(...values) {
+    for (const value of values) {
+        if (value === undefined || value === null || value === '') continue;
+        const number = typeof value === 'number' ? value : Number(String(value).replace(/[৳,\s]/g, ''));
+        if (Number.isFinite(number)) return number;
     }
-
-
     return 0;
-
 }
-
 
 /* =====================================================
    ROUND MONEY
