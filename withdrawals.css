@@ -765,3 +765,20 @@
     }
 
 }
+
+/* TRS ADMIN MODERN THEME — WITHDRAWALS */
+body{background:#f4f7fc!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17243b}
+.withdraw-page-header h2{font-size:23px;font-weight:800;letter-spacing:-.45px;color:#17243b}
+.withdraw-summary{gap:14px}
+.withdraw-summary-card{border:1px solid #e7edf5!important;border-radius:16px!important;box-shadow:0 6px 22px rgba(20,39,74,.055)!important;padding:17px}
+.withdraw-tabs{border:1px solid #e7edf5;border-radius:13px;padding:6px;background:#fff;box-shadow:0 3px 12px rgba(20,39,74,.035)}
+.withdraw-tab{border-radius:9px!important;font-weight:700;transition:all .18s ease}
+.withdraw-tab.active{background:#2563eb!important;color:#fff!important;box-shadow:0 4px 12px rgba(37,99,235,.18)}
+.withdraw-filters{gap:12px}
+.withdraw-filters input,.withdraw-filters select{min-height:44px;border:1px solid #dfe6f0;border-radius:11px;background:#fff}
+.withdraw-card{border:1px solid #e7edf5!important;border-radius:16px!important;box-shadow:0 6px 22px rgba(20,39,74,.055)!important;transition:transform .18s ease,box-shadow .18s ease}
+.withdraw-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,39,74,.09)!important}
+.withdraw-modal{backdrop-filter:blur(5px)}
+.withdraw-modal-box{border:1px solid #e7edf5!important;border-radius:18px!important;box-shadow:0 24px 70px rgba(15,27,49,.22)!important}
+.refresh-btn{border-radius:11px;background:linear-gradient(110deg,#2563eb,#3478f6);box-shadow:0 5px 14px rgba(37,99,235,.16)}
+@media(max-width:600px){.withdraw-page-header h2{font-size:20px}.withdraw-summary{gap:9px}.withdraw-summary-card{border-radius:13px!important}}
