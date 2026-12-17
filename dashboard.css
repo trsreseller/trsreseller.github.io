@@ -2224,3 +2224,365 @@ a:focus-visible {
 /* =========================================================
    END
 ========================================================= */
+
+/* =========================================================
+   DASHBOARD AUDIT — RECENT ORDERS + REPORTS + RESPONSIVE FIXES
+========================================================= */
+
+.dashboard-container {
+    min-width: 0;
+}
+
+.profile-card,
+.overview-card,
+.quick-actions,
+.recent-orders,
+.stat-card,
+.dashboard-menu {
+    min-width: 0;
+}
+
+.profile-card h2,
+.profile-card p {
+    overflow-wrap: anywhere;
+}
+
+.recent-orders {
+    min-width: 0;
+}
+
+.recent-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    min-width: 0;
+    padding: 12px;
+    border-style: solid;
+    border-color: #edf1f7;
+    background: #fbfcff;
+}
+
+.recent-loading,
+.recent-empty-state {
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 22px 12px;
+    text-align: center;
+    color: #7b8497;
+}
+
+.recent-empty-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+    border-radius: 15px;
+    background: #eaf1ff;
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.recent-empty-state strong {
+    color: #263247;
+    font-size: 15px;
+}
+
+.recent-empty-state p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.recent-empty-state a,
+.recent-view-all {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.recent-empty-state a {
+    margin-top: 4px;
+}
+
+.recent-order-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px 8px;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.recent-order-item:last-child {
+    border-bottom: 0;
+}
+
+.recent-order-main,
+.recent-order-side {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 11px;
+}
+
+.recent-order-main {
+    flex: 1;
+}
+
+.recent-order-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.recent-order-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+
+.recent-order-info strong {
+    color: #172033;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.recent-order-info span,
+.recent-order-info small {
+    color: #7b8497;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.recent-order-side {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.recent-order-side > strong {
+    color: #2563eb;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.recent-order-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.recent-order-status.status-delivered,
+.recent-order-status.status-completed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.recent-order-status.status-cancelled,
+.recent-order-status.status-canceled,
+.recent-order-status.status-rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.recent-order-status.status-processing,
+.recent-order-status.status-shipped {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.recent-view-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    background: #eff6ff;
+}
+
+.dashboard-report-panel {
+    padding: 24px;
+    border: 1px solid #e8eef8;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(30, 64, 175, .07);
+}
+
+.dashboard-report-panel[hidden] {
+    display: none !important;
+}
+
+.report-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.report-panel-heading h3 {
+    margin: 0 0 5px;
+    color: #172033;
+    font-size: 21px;
+}
+
+.report-panel-heading p {
+    margin: 0;
+    color: #7b8497;
+    font-size: 13px;
+}
+
+.report-panel-heading button {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border: 0;
+    border-radius: 11px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.report-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.report-panel-grid > div {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #edf1f8;
+    border-radius: 15px;
+    background: #f8faff;
+}
+
+.report-panel-grid span {
+    display: block;
+    margin-bottom: 8px;
+    color: #7b8497;
+    font-size: 12px;
+}
+
+.report-panel-grid strong {
+    display: block;
+    color: #2563eb;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-support {
+    bottom: 22px;
+}
+
+@media (max-width: 900px) {
+    .report-panel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .recent-card {
+        padding: 7px;
+    }
+
+    .recent-order-item {
+        gap: 8px;
+        padding: 12px 5px;
+    }
+
+    .recent-order-main {
+        gap: 8px;
+    }
+
+    .recent-order-icon {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        border-radius: 11px;
+    }
+
+    .recent-order-info strong {
+        font-size: 12px;
+    }
+
+    .recent-order-info span,
+    .recent-order-info small {
+        font-size: 10px;
+    }
+
+    .recent-order-side > strong {
+        font-size: 12px;
+    }
+
+    .dashboard-report-panel {
+        padding: 18px 15px;
+        border-radius: 20px;
+    }
+
+    .report-panel-grid {
+        gap: 9px;
+    }
+
+    .report-panel-grid > div {
+        padding: 13px;
+    }
+
+    .report-panel-grid strong {
+        font-size: 16px;
+    }
+
+    /* Keep the floating support control above the mobile bottom navigation. */
+    .dashboard-support {
+        bottom: calc(84px + env(safe-area-inset-bottom));
+        right: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .recent-order-icon {
+        display: none;
+    }
+
+    .recent-order-item {
+        align-items: flex-start;
+    }
+
+    .recent-order-side {
+        max-width: 112px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recent-order-item,
+    .recent-view-all,
+    .dashboard-report-panel {
+        scroll-behavior: auto;
+        transition: none !important;
+        animation: none !important;
+    }
+}
