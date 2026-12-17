@@ -13,7 +13,9 @@ import {
     requireAdminAccess
 } from "./admin-guard.js";
 
-await requireAdminAccess();
+if (!(await requireAdminAccess())) {
+  throw new Error("Admin access required.");
+}
 
 
 // =========================================
