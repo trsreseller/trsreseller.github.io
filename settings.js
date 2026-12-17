@@ -7,7 +7,9 @@ import {
   setDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-await requireAdminAccess();
+if (!(await requireAdminAccess())) {
+  throw new Error("Admin access required.");
+}
 
 console.log("✅ Settings Loaded");
 
