@@ -105,7 +105,6 @@ function createCategoryCard(category, productCount) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "category-circle-card";
-    card.setAttribute("role", "listitem");
     card.setAttribute("aria-label", `${name}, ${productCount} ${productCount === 1 ? "product" : "products"}`);
 
     const imageWrap = document.createElement("span");
