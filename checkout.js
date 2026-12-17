@@ -1949,7 +1949,7 @@ if (
 
 
                 window.location.href =
-                    "my-orders.html";
+                    "/my-orders/";
 
 
             } catch (error) {
