@@ -314,6 +314,12 @@ if (verifyBtn) {
 
             }
 
+            const pendingAmount = Number(pendingOrder.paymentAmount) || 0;
+            if (Math.abs(pendingAmount - amount) > 0.01) {
+                alert("Payment amount mismatch হয়েছে। Checkout থেকে আবার চেষ্টা করুন।");
+                return;
+            }
+
 
             /* =========================
                PREVENT DOUBLE SUBMIT
