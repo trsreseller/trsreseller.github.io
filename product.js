@@ -1066,6 +1066,22 @@ setupSidebar();
 
 
 // =====================================================
+
+// PRODUCT PAGE ACCOUNT SHORTCUT
+const productAccountBtn = document.getElementById("productAccountBtn");
+if (productAccountBtn) {
+    productAccountBtn.addEventListener("click", () => {
+        window.location.href = "/resellers/";
+    });
+}
+
+function isProductAvailable(product) {
+    const rawStatus = product?.status ?? product?.productStatus;
+    if (rawStatus === false) return false;
+    const status = String(rawStatus ?? "active").trim().toLowerCase();
+    return !["inactive", "disabled", "draft", "hidden", "unpublished"].includes(status);
+}
+
 // WEBSITE LOGO — CACHE FIRST
 // =====================================================
 
@@ -1313,10 +1329,16 @@ function renderProduct(
     }
 
 
-    currentProduct =
-        product;
-
-renderProductVideos(product);
+    currentProduct = product;
+    const productAvailable = isProductAvailable(product);
+    [addCartBtn, orderBtn].forEach(button => {
+        if (button) {
+            button.disabled = !productAvailable;
+            button.setAttribute("aria-disabled", String(!productAvailable));
+            button.title = productAvailable ? "" : "This product is currently unavailable";
+        }
+    });
+    renderProductVideos(product);
 
     // ===============================
     // UNIT PRICE
@@ -1614,7 +1636,7 @@ async function loadProduct() {
                 );
 
                 window.location.href =
-                    "index.html";
+                    "/";
 
             }
 
@@ -1646,11 +1668,9 @@ async function loadProduct() {
 
 
         if (!cachedProduct) {
-
-            alert(
-                "Unable to load product."
-            );
-
+            if (productName) productName.innerText = "Unable to load product";
+            if (productDescription) productDescription.innerText = "Product details could not be loaded. Please refresh the page or try again later.";
+            [addCartBtn, orderBtn].forEach(button => { if (button) button.disabled = true; });
         }
 
     }
@@ -2456,6 +2476,11 @@ if (minusBtn) {
 // =====================================================
 
 function validateOrder() {
+
+    if (!isProductAvailable(currentProduct)) {
+        alert("This product is currently unavailable.");
+        return false;
+    }
 
     if (
         !areAllVariantsSelected()
