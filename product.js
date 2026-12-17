@@ -61,12 +61,48 @@ if (!isLoggedIn) {
 // FIREBASE
 // ===============================
 
-import { db } from "./firebase.js";
+import { auth, db } from "./firebase.js";
+
+import {
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 import {
     doc,
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+// Firebase Auth and the live reseller profile are authoritative.
+// The localStorage flag above is only a quick UI hint, never authorization.
+onAuthStateChanged(auth, async user => {
+    if (!user) {
+        try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+        window.location.replace("/reseller-login/");
+        return;
+    }
+
+    try {
+        const profileSnapshot = await getDoc(doc(db, "resellers", user.uid));
+        const status = profileSnapshot.exists()
+            ? String(profileSnapshot.data()?.status || "").trim().toLowerCase()
+            : "";
+
+        if (status !== "approved") {
+            try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+            await signOut(auth);
+            window.location.replace("/reseller-login/?reason=account-status");
+            return;
+        }
+
+        try { localStorage.setItem("resellerLoggedIn", "true"); } catch (_) {}
+    } catch (error) {
+        console.error("Product page account verification failed:", error);
+        try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+        await signOut(auth).catch(() => {});
+        window.location.replace("/reseller-login/?reason=verification");
+    }
+});
 
 
 // ===============================
