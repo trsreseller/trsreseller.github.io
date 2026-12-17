@@ -550,7 +550,10 @@ document.addEventListener("keydown", event => {
     openOrderFromCard(card);
 });
 
+let lastFocusedOrderCard = null;
+
 function openOrderFromCard(card) {
+        lastFocusedOrderCard = card;
         const id = card.dataset.orderId;
 
 
@@ -891,7 +894,7 @@ function openOrderDetailsModal(
                 <button type="button" class="order-action-btn invoice-btn" data-id="${escapeAttribute(order.firestoreId)}" ${String(order.orderId || order.customOrderId || "").trim() ? "" : "disabled"}>
                     ${String(order.orderId || order.customOrderId || "").trim() ? "Download Invoice" : "Invoice Pending"}
                 </button>
-                ${status === "Pending" ? `<button type="button" class="order-action-btn cancel-order-btn" data-id="${escapeAttribute(order.firestoreId)}">Cancel Order</button>` : ""}
+                ${normalizeStatus(status) === "pending" ? `<button type="button" class="order-action-btn cancel-order-btn" data-id="${escapeAttribute(order.firestoreId)}">Cancel Order</button>` : ""}
             </div>
         </div>
 
@@ -902,14 +905,10 @@ function openOrderDetailsModal(
      * Modal open
      */
 
-    orderDetailsModal.classList.add(
-        "show"
-    );
-
-
-    document.body.classList.add(
-        "modal-open"
-    );
+    orderDetailsModal.classList.add("show");
+    orderDetailsModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    window.setTimeout(() => closeOrderDetails?.focus(), 0);
 
 }
 
@@ -924,14 +923,10 @@ function closeDetailsModal() {
         return;
 
 
-    orderDetailsModal.classList.remove(
-        "show"
-    );
-
-
-    document.body.classList.remove(
-        "modal-open"
-    );
+    orderDetailsModal.classList.remove("show");
+    orderDetailsModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+    lastFocusedOrderCard?.focus?.();
 
 }
 
@@ -1137,6 +1132,8 @@ document.addEventListener(
                 "Order cancel করা যায়নি।\n\n" +
                 error.message
             );
+            button.disabled = false;
+            button.textContent = "Cancel Order";
 
         }
 
@@ -1292,7 +1289,7 @@ async function downloadInvoice(
 
 
         link.download =
-            `Invoice-${orderId}.jpg`;
+            `Invoice-${String(orderId).replace(/[^a-zA-Z0-9_-]/g, "-")}.jpg`;
 
 
         link.href =
