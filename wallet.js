@@ -285,43 +285,26 @@ async function refreshWalletData(
                  * Apply wallet
                  */
 
-                if (walletResult) {
-
-                    walletData =
-                        walletResult;
-
+                if (walletResult !== null) {
+                    walletData = walletResult;
                 }
 
-
-                /*
-                 * Apply withdrawals
-                 */
-
-                if (withdrawResult) {
-
-                    withdrawRequests =
-                        withdrawResult;
-
+                if (withdrawResult !== null) {
+                    withdrawRequests = withdrawResult;
                 }
 
-
-                /*
-                 * Apply transactions
-                 */
-
-                if (transactionResult) {
-
-                    walletTransactions =
-                        transactionResult;
-
+                if (transactionResult !== null) {
+                    walletTransactions = transactionResult;
                 }
 
-
-                /*
-                 * Save cache
-                 */
-
-                writeWalletCache();
+                // Do not refresh cache timestamps when any source failed.
+                if (
+                    walletResult !== null &&
+                    withdrawResult !== null &&
+                    transactionResult !== null
+                ) {
+                    writeWalletCache();
+                }
 
 
                 /*
@@ -611,7 +594,7 @@ async function loadWithdrawRequests() {
                         fallbackError
                     );
 
-                    throw fallbackError;
+                    return null;
 
                 }
 
@@ -712,7 +695,7 @@ async function loadWalletTransactionsData() {
                     error
                 );
 
-                throw error;
+                return null;
 
             } finally {
 
