@@ -207,7 +207,7 @@ function denyAccess() {
     .finally(() => {
 
       window.location.replace(
-        "admin-login.html"
+        "/admin-login/"
       );
 
     });
@@ -813,7 +813,7 @@ async function loadProducts(
     );
 
 
-  // admin.html doesn't contain
+  // /admin/ doesn't contain
   // productList, so don't perform
   // unnecessary Firestore read.
   if (!productList) {
@@ -2374,7 +2374,7 @@ if (logoutBtn) {
           false;
 
         window.location.replace(
-          "admin-login.html"
+          "/admin-login/"
         );
 
       }
@@ -2388,7 +2388,7 @@ if (logoutBtn) {
 // =====================================================
 // SIDEBAR / APP NAVIGATION
 // Works with both old .menuItem
-// and current admin.html sidebar
+// and current /admin/ sidebar
 // =====================================================
 
 function setupNavigation() {
@@ -2469,7 +2469,7 @@ function setupNavigation() {
 
 
   // ---------------------------------------------------
-  // Current admin.html sidebar
+  // Current /admin/ sidebar
   // ---------------------------------------------------
 
   const sidebarLinks =
@@ -2811,7 +2811,7 @@ onAuthStateChanged(
 
 
       window.location.replace(
-        "admin-login.html"
+        "/admin-login/"
       );
 
 
