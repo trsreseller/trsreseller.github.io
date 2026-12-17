@@ -333,18 +333,15 @@ function renderCategories(categories) {
             const name = escapeHTML(category.name);
             const image = escapeHTML(category.image);
 
+            const imageMarkup = image
+                ? `<img src="${image}" alt="${name}" loading="lazy" onerror="this.remove()">`
+                : `<span class="homepage-image-placeholder" aria-hidden="true"><i class="fas fa-layer-group"></i></span>`;
+
             return `
-                <div
-                    class="category-card"
-                    data-category="${name}">
-
+                <div class="category-card" data-category="${name}">
                     <div class="category-image-wrap">
-                        <img
-                            src="${image}"
-                            alt="${name}"
-                            loading="lazy">
+                        ${imageMarkup}
                     </div>
-
                     <h3>${name}</h3>
                 </div>
             `;
@@ -509,12 +506,10 @@ function renderHomepageProducts(
                         data-product-id="${productId}">
 
                         <div class="category-product-image-wrap">
-                            <img
-                                class="category-product-image"
-                                src="${productImage}"
-                                alt="${productName}"
-                                loading="${loading}"
-                                ${fetchPriority}>
+                            ${productImage
+                                ? `<img class="category-product-image" src="${productImage}" alt="${productName}" loading="${loading}" ${fetchPriority} onerror="this.remove()">`
+                                : `<div class="homepage-product-image-placeholder"><i class="fas fa-image"></i></div>`
+                            }
 
                             ${ratingHTML}
                         </div>
@@ -626,14 +621,7 @@ function renderSearchResults(keyword) {
 
             </div>
 
-            <div class="category-products-grid horizontal-products"
-                 style="
-                    display:grid;
-                    grid-template-columns:repeat(2,minmax(0,1fr));
-                    gap:12px;
-                    overflow:visible;
-                    padding:10px 0;
-                 ">
+            <div class="category-products-grid horizontal-products">
     `;
 
     if (results.length === 0) {
