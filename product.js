@@ -83,7 +83,7 @@ if (!productId) {
 
     alert("Product Not Found");
 
-    window.location.href = "index.html";
+    window.location.href = "/";
 
     throw new Error("Product ID Missing");
 }
@@ -771,7 +771,7 @@ function setupSidebar() {
         sidebarContent.innerHTML = `
 
             <a
-                href="index.html"
+                href="/"
                 class="sidebar-menu-item">
 
                 <i class="fas fa-house"></i>
