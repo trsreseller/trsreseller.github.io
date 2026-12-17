@@ -1904,68 +1904,74 @@ async function approveWithdrawal(){
          * Cache is never trusted for this action.
          */
 
-        const freshSnapshot =
-            await getDoc(
-                doc(
-                    db,
-                    "withdrawals",
-                    requestId
-                )
-            );
+        const withdrawalRef = doc(db, "withdrawals", requestId);
 
+        await runTransaction(db, async transaction => {
+            const freshSnapshot = await transaction.get(withdrawalRef);
 
-        if(
-            !freshSnapshot.exists()
-        ){
-
-            throw new Error(
-                "Withdrawal request পাওয়া যায়নি।"
-            );
-
-        }
-
-
-        const freshData =
-            freshSnapshot.data();
-
-
-        if(
-            (
-                freshData.status ||
-                "Pending"
-            ) !==
-            "Pending"
-        ){
-
-            throw new Error(
-                "এই request আর Pending নেই। অন্য admin হয়তো আগে action নিয়েছেন।"
-            );
-
-        }
-
-
-        await updateDoc(
-
-            doc(
-                db,
-                "withdrawals",
-                requestId
-            ),
-
-            {
-
-                status:
-                    "Approved",
-
-                transactionId:
-                    transactionId,
-
-                approvedAt:
-                    new Date()
-
+            if (!freshSnapshot.exists()) {
+                throw new Error("Withdrawal request পাওয়া যায়নি।");
             }
 
-        );
+            const freshData = freshSnapshot.data();
+
+            if (String(freshData.status || "Pending").toLowerCase() !== "pending") {
+                throw new Error("এই request আর Pending নেই। অন্য admin হয়তো আগে action নিয়েছেন।");
+            }
+
+            const uid = freshData.uid;
+            if (!uid) {
+                throw new Error("এই withdrawal request-এর reseller UID নেই।");
+            }
+
+            const resellerRef = doc(db, "resellers", uid);
+            const walletRef = doc(db, "wallets", uid);
+
+            const [resellerSnapshot, walletSnapshot] = await Promise.all([
+                transaction.get(resellerRef),
+                transaction.get(walletRef)
+            ]);
+
+            if (!resellerSnapshot.exists()) {
+                throw new Error("Reseller profile পাওয়া যায়নি।");
+            }
+
+            const resellerData = resellerSnapshot.data();
+            const oldWallet = walletSnapshot.exists() ? walletSnapshot.data() : {};
+
+            const totalWithdrawn = Number(
+                oldWallet.totalWithdrawn ??
+                resellerData.totalWithdrawn ??
+                0
+            ) || 0;
+
+            transaction.update(withdrawalRef, {
+                status: "Approved",
+                transactionId,
+                approvedAt: new Date()
+            });
+
+            transaction.set(walletRef, {
+                balance: Number(
+                    oldWallet.balance ??
+                    resellerData.wallet ??
+                    resellerData.balance ??
+                    0
+                ) || 0,
+                totalEarnings: Number(
+                    oldWallet.totalEarnings ??
+                    resellerData.totalEarnings ??
+                    resellerData.totalProfit ??
+                    0
+                ) || 0,
+                totalWithdrawn: Math.round((totalWithdrawn + Number(freshData.amount || 0)) * 100) / 100,
+                updatedAt: new Date()
+            }, { merge: true });
+
+            transaction.set(resellerRef, {
+                totalWithdrawn: Math.round((Number(resellerData.totalWithdrawn || 0) + Number(freshData.amount || 0)) * 100) / 100
+            }, { merge: true });
+        });
 
 
         /*
@@ -2146,6 +2152,13 @@ async function cancelWithdrawal(){
                         uid
                     );
 
+                const walletRef =
+                    doc(
+                        db,
+                        "wallets",
+                        uid
+                    );
+
 
                 const withdrawalSnapshot =
                     await transaction.get(
@@ -2183,47 +2196,67 @@ async function cancelWithdrawal(){
                 }
 
 
-                const resellerSnapshot =
-                    await transaction.get(
-                        resellerRef
-                    );
+                const [
+                    resellerSnapshot,
+                    walletSnapshot
+                ] = await Promise.all([
+                    transaction.get(resellerRef),
+                    transaction.get(walletRef)
+                ]);
 
 
-                if(
-                    !resellerSnapshot.exists()
-                ){
-
-                    throw new Error(
-                        "Reseller profile পাওয়া যায়নি।"
-                    );
-
+                if (!resellerSnapshot.exists()) {
+                    throw new Error("Reseller profile পাওয়া যায়নি।");
                 }
 
 
-                const resellerData =
-                    resellerSnapshot.data();
+                const resellerData = resellerSnapshot.data();
+                const oldWallet = walletSnapshot.exists()
+                    ? walletSnapshot.data()
+                    : {};
 
+                const rawCurrentBalance =
+                    resellerData.wallet ??
+                    resellerData.balance ??
+                    oldWallet.balance ??
+                    0;
 
-                const currentBalance =
-                    Number(
-                        resellerData.balance ||
-                        0
-                    );
+                const currentBalance = Number(rawCurrentBalance);
 
+                if (!Number.isFinite(currentBalance) || currentBalance < 0) {
+                    throw new Error("Reseller wallet balance সঠিক নয়।");
+                }
 
                 const restoredBalance =
-                    currentBalance +
-                    amount;
-
+                    Math.round((currentBalance + amount) * 100) / 100;
 
                 transaction.update(
                     resellerRef,
                     {
-
-                        balance:
-                            restoredBalance
-
+                        wallet: restoredBalance,
+                        balance: restoredBalance,
+                        updatedAt: new Date()
                     }
+                );
+
+                transaction.set(
+                    walletRef,
+                    {
+                        balance: restoredBalance,
+                        totalEarnings: Number(
+                            oldWallet.totalEarnings ??
+                            resellerData.totalEarnings ??
+                            resellerData.totalProfit ??
+                            0
+                        ) || 0,
+                        totalWithdrawn: Number(
+                            oldWallet.totalWithdrawn ??
+                            resellerData.totalWithdrawn ??
+                            0
+                        ) || 0,
+                        updatedAt: new Date()
+                    },
+                    { merge: true }
                 );
 
 
