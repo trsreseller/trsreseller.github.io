@@ -2777,6 +2777,21 @@ async function deliverOrderAndAddProfit(
                 const reseller =
                     resellerSnapshot.data();
 
+                const walletRef =
+                    doc(
+                        db,
+                        "wallets",
+                        uid
+                    );
+
+                const walletSnapshot =
+                    await transaction.get(walletRef);
+
+                const existingWallet =
+                    walletSnapshot.exists()
+                        ? walletSnapshot.data()
+                        : {};
+
 
                 // =========================================
                 // CALCULATE PROFIT
@@ -2854,6 +2869,22 @@ async function deliverOrderAndAddProfit(
                         profit
                     );
 
+                const currentTotalEarnings = Number(
+                    existingWallet.totalEarnings ??
+                    reseller.totalEarnings ??
+                    reseller.totalProfit ??
+                    0
+                ) || 0;
+
+                const newTotalEarnings =
+                    roundMoney(currentTotalEarnings + profit);
+
+                const totalWithdrawn = Number(
+                    existingWallet.totalWithdrawn ??
+                    reseller.totalWithdrawn ??
+                    0
+                ) || 0;
+
 
                 // =========================================
                 // UPDATE RESELLER WALLET
@@ -2866,10 +2897,27 @@ async function deliverOrderAndAddProfit(
                         wallet:
                             newWallet,
 
+                        balance:
+                            newWallet,
+
+                        totalEarnings:
+                            newTotalEarnings,
+
                         walletUpdatedAt:
                             new Date()
 
                     }
+                );
+
+                transaction.set(
+                    walletRef,
+                    {
+                        balance: newWallet,
+                        totalEarnings: newTotalEarnings,
+                        totalWithdrawn,
+                        updatedAt: new Date()
+                    },
+                    { merge: true }
                 );
 
 
