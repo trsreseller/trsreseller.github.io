@@ -990,3 +990,17 @@ body{background:#f4f7fc!important;font-family:Inter,system-ui,-apple-system,"Seg
  .order-summary{padding:0 12px}
  #orderList{padding:0 12px 30px}
 }
+
+
+@media(min-width:769px){
+ .orders-toolbar,.order-summary,#orderList{
+   margin-left:264px!important;width:calc(100% - 264px)!important;
+   max-width:none!important;box-sizing:border-box
+ }
+ .orders-toolbar{padding-left:30px;padding-right:30px}
+ .order-summary{padding-left:30px;padding-right:30px}
+ #orderList{padding-left:30px;padding-right:30px}
+}
+@media(max-width:768px){
+ .orders-toolbar,.order-summary,#orderList{margin-left:0!important;width:100%!important}
+}
