@@ -2603,3 +2603,43 @@ a:focus-visible {
     opacity: .65;
     cursor: wait;
 }
+
+
+/* Dashboard logout action */
+.profile-card .dashboard-logout-btn {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 12px;
+    background: rgba(255,255,255,.14);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+.profile-card .dashboard-logout-btn:hover {
+    background: rgba(255,255,255,.24);
+}
+.profile-card .dashboard-logout-btn i {
+    font-size: 14px;
+}
+@media (max-width: 600px) {
+    .profile-card .dashboard-logout-btn {
+        top: 12px;
+        right: 12px;
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}
