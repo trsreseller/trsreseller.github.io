@@ -66,6 +66,8 @@ function getGlobalHeaderHTML() {
                     class="header-menu-btn"
                     id="headerMenuBtn"
                     aria-label="Open Menu"
+                    aria-expanded="false"
+                    aria-controls="sidebar"
                     type="button">
 
                     <i class="fas fa-bars"></i>
@@ -105,10 +107,11 @@ function getGlobalSidebarHTML() {
     return `
         <div
             class="sidebar-overlay"
-            id="sidebarOverlay">
+            id="sidebarOverlay"
+            aria-hidden="true">
         </div>
 
-        <aside class="sidebar" id="sidebar">
+        <aside class="sidebar" id="sidebar" aria-hidden="true">
 
             <div class="sidebar-header">
                 <h2>TRS Reseller</h2>
@@ -517,7 +520,9 @@ function setupGlobalNavigation() {
                     : isHomePage ? "home" : "";
 
     if (activeKey) {
-        navigation.querySelector(`[data-global-nav="${activeKey}"]`)?.classList.add("active");
+        const activeItem = navigation.querySelector(`[data-global-nav="${activeKey}"]`);
+        activeItem?.classList.add("active");
+        activeItem?.setAttribute("aria-current", "page");
     }
 
     navigation.addEventListener("click", event => {
