@@ -17,6 +17,66 @@ import {
 
 console.log("TRS Main Loaded");
 
+// =====================================================
+// TRS RESELLER - GLOBAL CUSTOM ERROR HANDLER
+// =====================================================
+
+let trsErrorScreenVisible = false;
+
+function showTRSCustomError(message = "Something went wrong.") {
+    if (trsErrorScreenVisible || !document.body) return;
+    trsErrorScreenVisible = true;
+
+    const existing = document.getElementById("trsGlobalErrorScreen");
+    if (existing) existing.remove();
+
+    const screen = document.createElement("section");
+    screen.id = "trsGlobalErrorScreen";
+    screen.setAttribute("role", "alert");
+    screen.style.cssText = [
+        "position:fixed", "inset:0", "z-index:2147483647",
+        "display:flex", "align-items:center", "justify-content:center",
+        "padding:24px", "background:#f5f7fb", "font-family:Arial,sans-serif",
+        "color:#172033", "text-align:center"
+    ].join(";");
+
+    screen.innerHTML = `
+        <div style="width:100%;max-width:440px;background:#fff;padding:32px 24px;border-radius:18px;box-shadow:0 12px 45px rgba(15,23,42,.10)">
+            <div style="width:66px;height:66px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#eff6ff;color:#2563eb;font-size:30px;font-weight:700">!</div>
+            <div style="font-size:22px;font-weight:700;margin-bottom:10px">TRS Reseller</div>
+            <h1 style="font-size:20px;margin:0 0 10px">দুঃখিত! একটি সমস্যা হয়েছে</h1>
+            <p style="font-size:14px;line-height:1.7;color:#64748b;margin:0 0 24px">${message}</p>
+            <button id="trsErrorReload" type="button" style="width:100%;border:0;border-radius:10px;background:#2563eb;color:#fff;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">আবার চেষ্টা করুন</button>
+            <a href="/" style="display:block;text-decoration:none;border:1px solid #e2e8f0;border-radius:10px;padding:12px;color:#334155;font-size:14px;font-weight:600">হোম পেজে ফিরে যান</a>
+            <div style="font-size:11px;color:#94a3b8;margin-top:20px">TRS Reseller Support</div>
+        </div>
+    `;
+
+    document.body.appendChild(screen);
+    document.getElementById("trsErrorReload")?.addEventListener("click", () => window.location.reload());
+}
+
+window.addEventListener("error", event => {
+    // Ignore image/media errors; handle uncaught script errors and failed local scripts/stylesheets.
+    if (event.target && event.target !== window) {
+        const target = event.target;
+        if (target.tagName === "IMG" || target.tagName === "VIDEO" || target.tagName === "AUDIO") return;
+
+        const assetURL = target.src || target.href || "";
+        if (assetURL && assetURL.startsWith(window.location.origin)) {
+            showTRSCustomError("পেজের প্রয়োজনীয় একটি ফাইল লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+        }
+        return;
+    }
+
+    showTRSCustomError("পেজটি সঠিকভাবে চালু হতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন।");
+});
+
+window.addEventListener("unhandledrejection", () => {
+    showTRSCustomError("পেজের একটি প্রয়োজনীয় কাজ সম্পন্ন করা যায়নি। অনুগ্রহ করে পেজটি আবার লোড করুন।");
+});
+
+
 const currentPath = window.location.pathname.toLowerCase();
 
 const isHomePage =
@@ -47,7 +107,7 @@ if (isHomePage) {
         console.log("Home Modules Loaded");
     })
     .catch(error => {
-        console.error("Home Modules Error:", error);
+        console.error("Home Modules Error:", error);\n        showTRSCustomError("হোম পেজের কিছু প্রয়োজনীয় তথ্য লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।");
     });
 }
 
