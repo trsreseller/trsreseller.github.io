@@ -19,290 +19,8 @@
 
 <link rel="stylesheet" href="style.css">
 
-<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="dashboard.css?v=20261217-dashboard-audit">
 
-
-<style>
-
-/* =====================================================
-   EDIT PROFILE POPUP
-===================================================== */
-
-.profile-edit-popup {
-
-    position: fixed;
-
-    inset: 0;
-
-    background: rgba(0, 0, 0, 0.55);
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    padding: 20px;
-
-    z-index: 9999;
-
-    opacity: 0;
-
-    visibility: hidden;
-
-    transition:
-        opacity 0.2s ease,
-        visibility 0.2s ease;
-
-}
-
-
-.profile-edit-popup.show {
-
-    opacity: 1;
-
-    visibility: visible;
-
-}
-
-
-.profile-edit-box {
-
-    width: 100%;
-
-    max-width: 520px;
-
-    max-height: 90vh;
-
-    overflow-y: auto;
-
-    background: #fff;
-
-    border-radius: 18px;
-
-    padding: 25px;
-
-    position: relative;
-
-    box-shadow:
-        0 20px 60px
-        rgba(0,0,0,0.2);
-
-}
-
-
-.profile-edit-close {
-
-    position: absolute;
-
-    top: 12px;
-
-    right: 15px;
-
-    width: 36px;
-
-    height: 36px;
-
-    border: none;
-
-    border-radius: 50%;
-
-    background: #f3f4f6;
-
-    font-size: 24px;
-
-    cursor: pointer;
-
-}
-
-
-.profile-edit-header {
-
-    margin-bottom: 22px;
-
-}
-
-
-.profile-edit-header h2 {
-
-    margin: 0 0 5px;
-
-}
-
-
-.profile-edit-header p {
-
-    margin: 0;
-
-    color: #777;
-
-}
-
-
-.profile-edit-group {
-
-    margin-bottom: 16px;
-
-}
-
-
-.profile-edit-group label {
-
-    display: block;
-
-    font-weight: 600;
-
-    margin-bottom: 7px;
-
-}
-
-
-.profile-edit-group input,
-.profile-edit-group textarea {
-
-    width: 100%;
-
-    box-sizing: border-box;
-
-    padding: 12px 13px;
-
-    border: 1px solid #ddd;
-
-    border-radius: 9px;
-
-    font-size: 14px;
-
-    outline: none;
-
-}
-
-
-.profile-edit-group input:focus,
-.profile-edit-group textarea:focus {
-
-    border-color: #2563eb;
-
-}
-
-
-.profile-edit-group small {
-
-    display: block;
-
-    margin-top: 5px;
-
-    color: #888;
-
-    font-size: 12px;
-
-}
-
-
-.profile-locked-input {
-
-    background: #f1f3f5;
-
-    color: #777;
-
-    cursor: not-allowed;
-
-}
-
-
-.save-profile-btn {
-
-    width: 100%;
-
-    border: none;
-
-    padding: 13px;
-
-    border-radius: 10px;
-
-    background: #2563eb;
-
-    color: #fff;
-
-    font-size: 15px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-}
-
-
-.save-profile-btn:disabled {
-
-    opacity: 0.6;
-
-}
-
-
-.profile-edit-message {
-
-    display: none;
-
-    padding: 10px;
-
-    margin-bottom: 15px;
-
-    border-radius: 8px;
-
-    font-size: 14px;
-
-}
-
-
-.profile-edit-message.show {
-
-    display: block;
-
-}
-
-
-.profile-edit-message.success {
-
-    background: #dcfce7;
-
-    color: #166534;
-
-}
-
-
-.profile-edit-message.error {
-
-    background: #fee2e2;
-
-    color: #991b1b;
-
-}
-
-
-@media (max-width: 600px) {
-
-    .profile-edit-popup {
-
-        padding: 10px;
-
-        align-items: flex-end;
-
-    }
-
-
-    .profile-edit-box {
-
-        max-height: 92vh;
-
-        border-radius: 18px 18px 0 0;
-
-        padding: 20px;
-
-    }
-
-}
-
-</style>
 
 </head>
 
@@ -533,7 +251,22 @@
 
     </div>
 
-
+    <section class="dashboard-report-panel" id="dashboardReportPanel" hidden>
+        <div class="report-panel-heading">
+            <div>
+                <h3>Sales Report</h3>
+                <p>Your order and earnings summary</p>
+            </div>
+            <button type="button" id="closeDashboardReport" aria-label="Close sales report">&times;</button>
+        </div>
+        <div class="report-panel-grid">
+            <div><span>Total Orders</span><strong id="reportTotalOrders">0</strong></div>
+            <div><span>Total Sales</span><strong id="reportTotalSales">৳0</strong></div>
+            <div><span>Total Profit</span><strong id="reportTotalProfit">৳0</strong></div>
+            <div><span>Today's Profit</span><strong id="reportTodayProfit">৳0</strong></div>
+            <div><span>This Month's Profit</span><strong id="reportMonthProfit">৳0</strong></div>
+        </div>
+    </section>
 
     <!-- MENU -->
 
@@ -608,13 +341,16 @@
         </h3>
 
 
-        <div class="recent-card">
-
-            <p>
-                No Orders Yet
-            </p>
-
+        <div class="recent-card" id="recentOrdersList" aria-live="polite">
+            <div class="recent-loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                Loading recent orders...
+            </div>
         </div>
+
+        <a class="recent-view-all" href="my-orders.html">
+            View All Orders <i class="fas fa-arrow-right"></i>
+        </a>
 
     </div>
 
@@ -1088,7 +824,7 @@
 
 <script
     type="module"
-    src="resellers.js"
+    src="resellers.js?v=20261217-dashboard-audit"
 ></script>
 
 
