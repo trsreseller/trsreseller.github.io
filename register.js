@@ -1,81 +1,16 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-
 import {
-    getAuth,
     createUserWithEmailAndPassword,
     updateProfile,
     signOut
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 import {
-    getFirestore,
     doc,
     setDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-import emailjs from "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm";
-
-
-// =====================================================
-// FIREBASE CONFIG
-// =====================================================
-
-const firebaseConfig = {
-    apiKey: "AIzaSyDqQjmdLoQskV-teCnzd4D9OFzoJrwXrJI",
-    authDomain: "trs-reseller-570f9.firebaseapp.com",
-    projectId: "trs-reseller-570f9",
-    storageBucket: "trs-reseller-570f9.firebasestorage.app",
-    messagingSenderId: "477704960154",
-    appId: "1:477704960154:web:5ec7e5633ba45676a2c723"
-};
-
-
-// =====================================================
-// EMAILJS CONFIG
-// =====================================================
-
-const EMAILJS_SERVICE_ID =
-    "service_i30nr3z";
-
-const EMAILJS_TEMPLATE_ID =
-    "template_bfmz726";
-
-const EMAILJS_PUBLIC_KEY =
-    "oTPCEQx5W6eVWTRRA";
-
-
-// =====================================================
-// INITIALIZE FIREBASE
-// =====================================================
-
-const app =
-    initializeApp(firebaseConfig);
-
-const auth =
-    getAuth(app);
-
-const db =
-    getFirestore(app);
-
-
-// =====================================================
-// INITIALIZE EMAILJS
-// =====================================================
-
-emailjs.init({
-    publicKey:
-        EMAILJS_PUBLIC_KEY
-});
-
-
-console.log(
-    "TRS Reseller Registration Module Loaded"
-);
-
-console.log(
-    "EmailJS Notification System Ready"
-);
+import { auth, db } from "./firebase.js";
 
 
 // =====================================================
@@ -314,6 +249,17 @@ async function sendRegistrationNotification(
 ) {
 
     try {
+
+        // Load EmailJS only when sending the optional notification.
+        // A CDN failure must never stop account registration.
+        const emailjsModule = await import(
+            "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm"
+        );
+        const emailjs = emailjsModule.default || emailjsModule;
+
+        emailjs.init({
+            publicKey: EMAILJS_PUBLIC_KEY
+        });
 
         const templateParams = {
 
@@ -691,6 +637,8 @@ async function registerReseller() {
         );
 
 
+    let registrationCompleted = false;
+
     try {
 
         // =============================================
@@ -828,7 +776,8 @@ async function registerReseller() {
          */
 
         const notificationSent =
-            await sendRegistrationNotification({
+            await Promise.race([
+                sendRegistrationNotification({
 
                 name:
                     name,
@@ -854,7 +803,9 @@ async function registerReseller() {
                 status:
                     "Pending"
 
-            });
+                }),
+                new Promise(resolve => setTimeout(() => resolve(false), 7000))
+            ]);
 
 
         if (notificationSent) {
@@ -959,6 +910,8 @@ async function registerReseller() {
         // BUTTON
         // =============================================
 
+        registrationCompleted = true;
+
         if (registerBtn) {
 
             registerBtn.innerText =
@@ -966,6 +919,9 @@ async function registerReseller() {
 
             registerBtn.style.opacity =
                 "1";
+
+            registerBtn.disabled =
+                true;
 
         }
 
@@ -979,7 +935,7 @@ async function registerReseller() {
             () => {
 
                 window.location.href =
-                    "reseller-/login/";
+                    "/reseller-login/";
 
             },
 
@@ -1090,6 +1046,26 @@ async function registerReseller() {
         }
 
         else if (
+            code === "permission-denied" ||
+            code === "firestore/permission-denied"
+        ) {
+
+            message =
+                "Account তৈরি হয়েছে, কিন্তু profile save করার অনুমতি পাওয়া যায়নি। Firebase Firestore Rules পরীক্ষা প্রয়োজন।";
+
+        }
+
+        else if (
+            code === "unavailable" ||
+            code === "deadline-exceeded"
+        ) {
+
+            message =
+                "Server response পাওয়া যাচ্ছে না। Internet connection পরীক্ষা করে আবার চেষ্টা করুন।";
+
+        }
+
+        else if (
             error?.message
         ) {
 
@@ -1106,7 +1082,7 @@ async function registerReseller() {
 
     } finally {
 
-        if (registerBtn) {
+        if (registerBtn && !registrationCompleted) {
 
             registerBtn.disabled =
                 false;
@@ -1114,16 +1090,8 @@ async function registerReseller() {
             registerBtn.style.opacity =
                 "1";
 
-
-            if (
-                registerBtn.innerText ===
-                "Creating Account..."
-            ) {
-
-                registerBtn.innerText =
-                    "Create Reseller Account";
-
-            }
+            registerBtn.innerText =
+                "Create Reseller Account";
 
         }
 
