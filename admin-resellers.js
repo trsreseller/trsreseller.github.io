@@ -96,7 +96,7 @@ onAuthStateChanged(
 
         if (!isAuthorizedAdminUser(user)) {
             signOut(auth).finally(() => {
-                window.location.replace("admin-login.html");
+                window.location.replace("/admin-login/");
             });
             return;
         }
@@ -1912,7 +1912,7 @@ if (logoutBtn) {
 
 
                 window.location.href =
-                    "admin-login.html";
+                    "/admin-login/";
 
             }
 
