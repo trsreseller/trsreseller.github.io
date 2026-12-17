@@ -6,7 +6,8 @@
 import { auth, db } from "./firebase.js";
 
 import {
-    onAuthStateChanged
+    onAuthStateChanged,
+    signOut
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 import {
@@ -118,16 +119,33 @@ let transactionLoadingPromise = null;
 onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
+        try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+        window.location.replace("/reseller-login/");
+        return;
+    }
 
-        window.location.replace(
-            "reseller-/login/"
-        );
+    try {
+        const profileSnapshot = await getDoc(doc(db, "resellers", user.uid));
+        const profileStatus = profileSnapshot.exists()
+            ? String(profileSnapshot.data()?.status || "").trim().toLowerCase()
+            : "";
 
+        if (profileStatus !== "approved") {
+            try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+            await signOut(auth);
+            window.location.replace("/reseller-login/?reason=account-status");
+            return;
+        }
+    } catch (verificationError) {
+        console.error("Wallet access verification failed:", verificationError);
+        try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+        await signOut(auth).catch(() => {});
+        window.location.replace("/reseller-login/?reason=verification");
         return;
     }
 
     currentUser = user;
-
+    try { localStorage.setItem("resellerLoggedIn", "true"); } catch (_) {}
     await initializeWallet();
 
 });
