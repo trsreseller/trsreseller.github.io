@@ -64,7 +64,7 @@ onAuthStateChanged(
         if (!user) {
 
             window.location.href =
-                "reseller-/login/";
+                "/reseller-login/";
 
             return;
 
