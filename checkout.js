@@ -1841,8 +1841,8 @@ function validateCheckout() {
     }
 
 
-    const normalizedPhone = customerPhone.value.replace(/[\\s-]/g, "");
-    if (!/^(?:\\+?88)?01[3-9]\\d{8}$/.test(normalizedPhone)) {
+    const normalizedPhone = customerPhone.value.replace(/[\s-]/g, "");
+    if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(normalizedPhone)) {
         alert("Please enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX).");
         customerPhone.focus();
         return false;
