@@ -4,58 +4,8 @@
 // =====================================================
 
 
-// =====================================================
-// LOGIN CHECK — PRODUCT PAGE
-// =====================================================
-
-let isLoggedIn = false;
-try {
-    isLoggedIn = localStorage.getItem("resellerLoggedIn") === "true";
-} catch {
-    isLoggedIn = false;
-}
-
-if (!isLoggedIn) {
-
-    document.body.innerHTML = `
-        <div class="login-required-page">
-
-            <div class="login-required-box">
-
-                <div class="login-required-icon">
-                    <i class="fas fa-lock"></i>
-                </div>
-
-                <h2>Login Required</h2>
-
-                <p>
-                    Please login as a reseller to view product
-                    details and place orders.
-                </p>
-
-                <a
-                    href="/reseller-login/"
-                    class="login-required-btn"
-                >
-                    <i class="fas fa-right-to-bracket"></i>
-                    Login Now
-                </a>
-
-                <a
-                    href="/"
-                    class="login-required-back"
-                >
-                    Back to Home
-                </a>
-
-            </div>
-
-        </div>
-    `;
-
-    throw new Error("Login Required");
-}
-
+// Product access is verified against Firebase Auth and the live reseller
+// profile below. localStorage is not used as an authentication authority.
 
 // ===============================
 // FIREBASE
