@@ -1841,6 +1841,29 @@ function validateCheckout() {
     }
 
 
+    const normalizedPhone = customerPhone.value.replace(/[\\s-]/g, "");
+    if (!/^(?:\\+?88)?01[3-9]\\d{8}$/.test(normalizedPhone)) {
+        alert("Please enter a valid Bangladeshi mobile number (e.g. 01XXXXXXXXX).");
+        customerPhone.focus();
+        return false;
+    }
+
+
+    const invalidCartItem = cart.find(item => {
+        const qty = Number(item?.qty ?? item?.quantity ?? 1);
+        const selling = Number(item?.sellingPrice ?? item?.resellerSellingPrice ?? item?.salePrice ?? item?.sellPrice);
+        const wholesale = Number(item?.price ?? item?.wholesalePrice ?? item?.adminPrice ?? item?.buyingPrice ?? item?.costPrice ?? 0);
+        return !Number.isInteger(qty) || qty < 1 ||
+            !Number.isFinite(selling) || selling <= 0 ||
+            !Number.isFinite(wholesale) || wholesale < 0;
+    });
+
+    if (invalidCartItem) {
+        alert("একটি পণ্যের দাম বা quantity সঠিক নয়। Cart থেকে পণ্যটি আবার যোগ করুন।");
+        return false;
+    }
+
+
     if (
         !customerDistrict?.value
     ) {
@@ -1877,6 +1900,12 @@ function validateCheckout() {
         return false;
     }
 
+
+    const selectedPayment = getSelectedPaymentMethod();
+    if (selectedPayment && !["COD", "DELIVERY_ADVANCE", "FULL_ADVANCE"].includes(selectedPayment.value)) {
+        alert("Please select a valid payment method.");
+        return false;
+    }
 
     if (
         !getSelectedPaymentMethod()
@@ -2058,112 +2087,121 @@ if (
 // =====================================================
 
 async function loadSettings() {
+    let settingsLoaded = false;
+
     try {
         const settingsRef = doc(db, "settings", "deliveryPayment");
         const snapshot = await getDoc(settingsRef);
+        if (!snapshot.exists()) throw new Error("Delivery & Payment settings document was not found.");
 
-        if (snapshot.exists()) {
-            const data = snapshot.data();
+        const data = snapshot.data() || {};
 
-            // Populate delivery areas from the Admin Delivery & Payment settings.
-            if (deliveryArea) {
-                const previousValue = deliveryArea.value;
-                deliveryArea.innerHTML = "";
+        if (deliveryArea) {
+            deliveryArea.innerHTML = "";
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Select Delivery Area";
+            deliveryArea.appendChild(placeholder);
 
-                const placeholder = document.createElement("option");
-                placeholder.value = "";
-                placeholder.textContent = "Select Delivery Area";
-                deliveryArea.appendChild(placeholder);
+            const areas = Array.isArray(data.deliveryAreas) ? data.deliveryAreas : [];
+            areas.filter(area => area && String(area.name || area.title || "").trim()).forEach(area => {
+                const name = String(area.name || area.title).trim();
+                const charge = Number(area.charge);
+                if (!Number.isFinite(charge) || charge < 0) return;
+                const option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                option.dataset.charge = String(charge);
+                deliveryArea.appendChild(option);
+            });
 
-                (Array.isArray(data.deliveryAreas) ? data.deliveryAreas : [])
-                    .filter(area => area && area.name)
-                    .forEach(area => {
-                        const option = document.createElement("option");
-                        option.value = String(area.name);
-                        option.textContent = String(area.name);
-                        option.dataset.charge = String(Number(area.charge) || 0);
-                        deliveryArea.appendChild(option);
-                    });
+            if (deliveryArea.options.length === 1) {
+                const unavailable = document.createElement("option");
+                unavailable.disabled = true;
+                unavailable.textContent = "No delivery areas configured";
+                deliveryArea.appendChild(unavailable);
+            }
+        }
 
-                if ([...deliveryArea.options].some(option => option.value === previousValue)) {
-                    deliveryArea.value = previousValue;
-                }
+        if (paymentMethodsContainer) {
+            paymentMethodsContainer.innerHTML = "";
+
+            if (data.codEnabled !== false) {
+                const label = document.createElement("label");
+                label.className = "checkout-payment-option";
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = "checkoutPaymentType";
+                input.value = "COD";
+                const span = document.createElement("span");
+                span.textContent = "Cash on Delivery";
+                label.append(input, span);
+                paymentMethodsContainer.appendChild(label);
             }
 
-            // Show only payment methods enabled in Admin settings.
-            if (paymentMethodsContainer) {
-                paymentMethodsContainer.innerHTML = "";
+            const methods = Array.isArray(data.paymentMethods) ? data.paymentMethods : [];
+            methods.forEach(method => {
+                if (!method || method.active === false) return;
+                const pageUrl = String(method.pageUrl || "").trim();
+                if (!pageUrl) {
+                    console.warn("Checkout payment method skipped: payment page URL is missing.", method.name);
+                    return;
+                }
 
-                if (data.codEnabled !== false) {
-                    const label = document.createElement("label");
-                    label.className = "checkout-payment-option";
-
+                const options = Array.isArray(method.options) ? method.options : [];
+                options.forEach(optionType => {
+                    if (optionType !== "delivery" && optionType !== "full") return;
                     const input = document.createElement("input");
                     input.type = "radio";
                     input.name = "checkoutPaymentType";
-                    input.value = "COD";
+                    input.value = optionType === "delivery" ? "DELIVERY_ADVANCE" : "FULL_ADVANCE";
+                    input.dataset.paymentName = String(method.name || "");
+                    input.dataset.paymentPage = pageUrl;
+                    input.dataset.paymentLogo = String(method.logo || "");
 
                     const span = document.createElement("span");
-                    span.textContent = "Cash on Delivery";
-
+                    span.textContent = (optionType === "delivery"
+                        ? "Pay Delivery Charge in Advance"
+                        : "Full Payment in Advance") + (method.name ? " — " + method.name : "");
+                    const label = document.createElement("label");
+                    label.className = "checkout-payment-option";
                     label.append(input, span);
                     paymentMethodsContainer.appendChild(label);
-                }
-
-                const methods = Array.isArray(data.paymentMethods) ? data.paymentMethods : [];
-
-                methods.forEach(method => {
-                    if (!method || method.active === false) return;
-
-                    const options = Array.isArray(method.options) ? method.options : [];
-
-                    options.forEach(optionType => {
-                        if (optionType !== "delivery" && optionType !== "full") return;
-
-                        const isDelivery = optionType === "delivery";
-                        const input = document.createElement("input");
-                        input.type = "radio";
-                        input.name = "checkoutPaymentType";
-                        input.value = isDelivery ? "DELIVERY_ADVANCE" : "FULL_ADVANCE";
-                        input.dataset.paymentName = String(method.name || "");
-                        input.dataset.paymentPage = String(method.pageUrl || "");
-                        input.dataset.paymentLogo = String(method.logo || "");
-
-                        const span = document.createElement("span");
-                        const title = isDelivery
-                            ? "Pay Delivery Charge in Advance"
-                            : "Full Payment in Advance";
-                        span.textContent = method.name ? title + " — " + method.name : title;
-
-                        const label = document.createElement("label");
-                        label.className = "checkout-payment-option";
-                        label.append(input, span);
-                        paymentMethodsContainer.appendChild(label);
-                    });
                 });
+            });
 
-                if (!paymentMethodsContainer.querySelector('input[type="radio"]')) {
-                    const message = document.createElement("p");
-                    message.textContent = "No payment method is currently available. Please contact support.";
-                    message.className = "checkout-payment-empty";
-                    paymentMethodsContainer.appendChild(message);
-                }
+            if (!paymentMethodsContainer.querySelector('input[type="radio"]')) {
+                const message = document.createElement("p");
+                message.textContent = "No payment method is currently available. Please contact support.";
+                message.className = "checkout-payment-empty";
+                paymentMethodsContainer.appendChild(message);
             }
-        } else {
-            console.warn("Checkout settings document settings/deliveryPayment was not found.");
         }
+
+        settingsLoaded = true;
     } catch (error) {
-        console.error("❌ Settings Load Error:", error);
+        console.error("Checkout settings load failed:", error);
+        if (deliveryArea) {
+            deliveryArea.innerHTML = "";
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Delivery settings unavailable — refresh or contact support";
+            deliveryArea.appendChild(placeholder);
+        }
+        if (paymentMethodsContainer) {
+            paymentMethodsContainer.innerHTML = "";
+            const message = document.createElement("p");
+            message.className = "checkout-payment-empty";
+            message.textContent = "Payment settings could not be loaded. Please refresh or contact support.";
+            paymentMethodsContainer.appendChild(message);
+        }
     } finally {
         calculateFinancialData();
         updateFinancialDisplay();
-        updateTotals();
-
-        if (placeOrderBtn) {
-            placeOrderBtn.disabled = false;
-        }
+        if (placeOrderBtn) placeOrderBtn.disabled = !settingsLoaded;
     }
 }
+
 
 // =====================================================
 // DELIVERY AREA CHANGE
