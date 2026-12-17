@@ -12,23 +12,33 @@
 <title>TRS Reseller Login</title>
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 <style>
 
 body{
     margin:0;
-    padding:20px;
+    padding:0;
     font-family:Arial,sans-serif;
     background:#f4f7fc;
+    min-height:100vh;
+    min-height:100dvh;
+}
+
+.auth-page{
+    min-height:calc(100vh - 64px);
+    min-height:calc(100dvh - 64px);
+    box-sizing:border-box;
+    padding:28px 18px 110px;
     display:flex;
     justify-content:center;
     align-items:center;
-    min-height:100vh;
 }
 
 .login-box{
     width:100%;
     max-width:420px;
+    margin:auto;
     background:#fff;
     border-radius:25px;
     overflow:hidden;
@@ -135,7 +145,7 @@ body{
 
 <body>
 
-
+<main class="auth-page">
 <div class="login-box">
 
 
@@ -215,7 +225,7 @@ body{
 
 
 </div>
-
+</main>
 
 <!-- =====================================================
      TRS RESELLER POPUP SYSTEM
@@ -231,6 +241,7 @@ body{
 <script
     type="module"
     src="reseller-login.js">
+<script type="module" src="main.js?v=7"></script>
 </script>
 
 
