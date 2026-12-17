@@ -6935,3 +6935,24 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(5){animation-delay:180ms !im
 @media(prefers-reduced-motion:reduce){
     .bottom-nav .nav-item,.bottom-nav .nav-item *{animation:none !important;transition:none !important}
 }
+
+
+/* =========================================================
+   DESKTOP: HIDE MOBILE BOTTOM NAVIGATION
+   Keep the header menu as the desktop navigation control.
+========================================================= */
+@media (min-width: 769px) {
+    .bottom-nav {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .bottom-nav {
+        display: grid !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+}
