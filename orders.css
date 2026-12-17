@@ -1004,3 +1004,76 @@ body{background:#f4f7fc!important;font-family:Inter,system-ui,-apple-system,"Seg
 @media(max-width:768px){
  .orders-toolbar,.order-summary,#orderList{margin-left:0!important;width:100%!important}
 }
+
+
+/* =====================================================
+   COMPACT ORDER LIST — MATCHES MY ORDERS EXPERIENCE
+===================================================== */
+#orderList{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+}
+.order-compact-card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    min-height:86px;
+    padding:15px 48px 15px 16px!important;
+    border:1px solid #e5ebf4!important;
+    border-radius:15px!important;
+    background:#fff;
+    box-shadow:0 4px 16px rgba(25,45,80,.045)!important;
+    cursor:pointer;
+    transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.order-compact-card:hover,.order-compact-card:focus-visible{
+    border-color:#9dbbfa!important;
+    box-shadow:0 8px 24px rgba(37,99,235,.10)!important;
+    outline:none;
+}
+.order-compact-main{display:flex;align-items:center;gap:13px;min-width:0}
+.order-compact-icon{
+    width:48px;height:48px;flex:0 0 48px;border-radius:14px;
+    display:grid;place-items:center;background:#edf4ff;color:#2563eb;font-size:18px;
+}
+.order-compact-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.order-compact-id{font-size:14px;font-weight:800;color:#17243b;overflow-wrap:anywhere}
+.order-compact-date{font-size:11px;color:#8492a7}
+.order-compact-date i{margin-right:4px}
+.order-compact-info small{font-size:11px;color:#718096;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-compact-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
+.order-compact-total{font-size:15px;font-weight:800;color:#1d4ed8;white-space:nowrap}
+.order-compact-card .status-badge{font-size:10px;padding:5px 9px}
+.order-compact-arrow{position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#a2aec0;font-size:12px}
+.order-compact-card:focus-visible{outline:3px solid rgba(37,99,235,.2);outline-offset:2px}
+.order-modal{z-index:11000!important}
+.order-modal-content{width:min(920px,100%);max-height:min(92dvh,900px);overscroll-behavior:contain}
+.order-modal-actions{display:flex;justify-content:flex-end;margin-top:14px}
+.modal-delete-order-btn{
+    min-height:40px;padding:0 15px;border:1px solid #fecaca;border-radius:10px;
+    background:#fff5f5;color:#dc2626;font-weight:700;cursor:pointer;
+}
+.modal-delete-order-btn:hover{background:#fee2e2}
+.order-modal-content button:focus-visible,.order-modal-content input:focus-visible,.order-modal-content select:focus-visible{
+    outline:3px solid rgba(37,99,235,.18);outline-offset:2px
+}
+@media(max-width:600px){
+    .order-compact-card{min-height:78px;padding:12px 38px 12px 12px!important;gap:8px}
+    .order-compact-main{gap:10px}
+    .order-compact-icon{width:42px;height:42px;flex-basis:42px;border-radius:12px}
+    .order-compact-id{font-size:13px}
+    .order-compact-date,.order-compact-info small{font-size:10px}
+    .order-compact-total{font-size:13px}
+    .order-compact-card .status-badge{font-size:9px;padding:4px 7px}
+    .order-compact-arrow{right:12px}
+    .order-modal{padding:8px}
+    .order-modal-content{max-height:94dvh;border-radius:15px!important}
+    .modal-header{padding:14px 15px}
+    .detail-section{margin:10px;padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+    .order-compact-card{transition:none}
+}
