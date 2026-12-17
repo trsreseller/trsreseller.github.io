@@ -53,7 +53,7 @@ if (backButton) {
         ) {
             history.back();
         } else {
-            window.location.href = "category.html";
+            window.location.href = "/category/";
         }
     });
 }
@@ -244,7 +244,7 @@ function openProduct(productId) {
     if (!productId) return;
 
     window.location.href =
-        `product.html?id=${encodeURIComponent(productId)}`;
+        `/product/?id=${encodeURIComponent(productId)}`;
 }
 
 
