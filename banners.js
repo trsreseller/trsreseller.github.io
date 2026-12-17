@@ -1,247 +1,176 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { db } from "./firebase.js";
+import { requireAdminAccess } from "./admin-guard.js";
 
 import {
-getFirestore,
-collection,
-addDoc
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-import {
-getAuth,
-onAuthStateChanged,
-signOut
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+await requireAdminAccess();
 
-// Firebase Config
+const bannerImage = document.getElementById("bannerImage");
+const bannerTitle = document.getElementById("bannerTitle");
+const saveBanner = document.getElementById("saveBanner");
+const bannerList = document.getElementById("bannerList");
 
-const firebaseConfig = {
-apiKey: "AIzaSyDqQjmdLoQskV-teCnzd4D9OFzoJrwXrJI",
-authDomain: "trs-reseller-570f9.firebaseapp.com",
-projectId: "trs-reseller-570f9",
-storageBucket: "trs-reseller-570f9.firebasestorage.app",
-messagingSenderId: "477704960154",
-appId: "1:477704960154:web:5ec7e5633ba45676a2c723"
-};
+const CLOUDINARY_UPLOAD_URL =
+  "https://api.cloudinary.com/v1_1/tzdzydg7/image/upload";
+const CLOUDINARY_UPLOAD_PRESET = "trs_reseller";
 
-const app = initializeApp(firebaseConfig);
-
-const db = getFirestore(app);
-
-const auth = getAuth(app);
-
-// =========================
-// Admin Login Check
-// =========================
-
-onAuthStateChanged(auth,(user)=>{
-
-if(!user){
-
-window.location.href="admin-login.html";
-
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-});
-
-// =========================
-// Logout
-// =========================
-
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
-
-await signOut(auth);
-
-window.location.href="admin-login.html";
-
-});
-
-// =========================
-// Upload Banner
-// =========================
-
-document.getElementById("saveBanner").addEventListener("click",async()=>{
-
-const imageFile=document.getElementById("bannerImage").files[0];
-
-const title=document.getElementById("bannerTitle").value.trim();
-
-if(!imageFile){
-
-alert("Please Select Banner Image");
-
-return;
-
+function safeImageURL(value) {
+  try {
+    const url = new URL(String(value || ""));
+    return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
 }
 
-const formData=new FormData();
+async function loadBanners() {
+  if (!bannerList) return;
 
-formData.append("file",imageFile);
+  bannerList.innerHTML = '<div class="card">Loading banners...</div>';
 
-formData.append("upload_preset","trs_reseller");
+  try {
+    const snapshot = await getDocs(collection(db, "banners"));
+    if (snapshot.empty) {
+      bannerList.innerHTML = '<div class="card">No banners found.</div>';
+      return;
+    }
 
-const response=await fetch(
+    const html = [];
+    snapshot.forEach(bannerDoc => {
+      const banner = bannerDoc.data() || {};
+      const id = escapeHTML(bannerDoc.id);
+      const image = safeImageURL(banner.image);
+      const active = banner.status !== false;
 
-"https://api.cloudinary.com/v1_1/tzdzydg7/image/upload",
+      html.push(`
+        <article class="card banner-admin-card">
+          ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(banner.title || "Banner")}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:10px;">` : '<div class="banner-image-placeholder">Image unavailable</div>'}
+          <h3>${escapeHTML(banner.title || "No Title")}</h3>
+          <p>Status: ${active ? "Active" : "Inactive"}</p>
+          <div class="banner-admin-actions">
+            <button type="button" class="statusBtn" data-id="${id}" data-status="${active}">
+              ${active ? "Deactivate" : "Activate"}
+            </button>
+            <button type="button" class="deleteBanner" data-id="${id}">Delete</button>
+          </div>
+        </article>
+      `);
+    });
 
-{
-
-method:"POST",
-
-body:formData
-
+    bannerList.innerHTML = html.join("");
+  } catch (error) {
+    console.error("Banner list load failed:", error);
+    bannerList.innerHTML = '<div class="card">Banner load করা যায়নি। Refresh করে আবার চেষ্টা করুন।</div>';
+  }
 }
 
-);
+if (saveBanner) {
+  saveBanner.addEventListener("click", async () => {
+    const file = bannerImage?.files?.[0];
+    const title = bannerTitle?.value?.trim() || "";
 
-const data=await response.json();
+    if (!file) {
+      alert("Please select a banner image.");
+      return;
+    }
 
-if(!response.ok){
+    if (!file.type.startsWith("image/")) {
+      alert("শুধু Image File Upload করা যাবে।");
+      return;
+    }
 
-alert(data.error.message);
+    if (file.size > 10 * 1024 * 1024) {
+      alert("Image size 10 MB-এর কম হতে হবে।");
+      return;
+    }
 
-return;
+    saveBanner.disabled = true;
+    const originalText = saveBanner.textContent;
+    saveBanner.textContent = "Uploading...";
 
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const response = await fetch(CLOUDINARY_UPLOAD_URL, {
+        method: "POST",
+        body: formData
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.secure_url) {
+        throw new Error(data?.error?.message || "Image upload failed.");
+      }
+
+      await addDoc(collection(db, "banners"), {
+        title,
+        image: data.secure_url,
+        status: true,
+        createdAt: new Date()
+      });
+
+      bannerImage.value = "";
+      if (bannerTitle) bannerTitle.value = "";
+      alert("Banner uploaded successfully.");
+      await loadBanners();
+    } catch (error) {
+      console.error("Banner upload failed:", error);
+      alert("Banner Upload করা যায়নি। " + (error.message || "আবার চেষ্টা করুন।"));
+    } finally {
+      saveBanner.disabled = false;
+      saveBanner.textContent = originalText || "Upload Banner";
+    }
+  });
 }
 
-await addDoc(collection(db,"banners"),{
+if (bannerList) {
+  bannerList.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-id]");
+    if (!button) return;
 
-title:title,
+    const id = button.dataset.id;
+    const isDelete = button.classList.contains("deleteBanner");
+    const isStatus = button.classList.contains("statusBtn");
+    if (!isDelete && !isStatus) return;
 
-image:data.secure_url,
+    if (isDelete && !confirm("Do you want to delete this banner?")) return;
 
-status:true,
+    button.disabled = true;
 
-createdAt:new Date()
-
-});
-
-alert("✅ Banner Uploaded Successfully");
-
-document.getElementById("bannerImage").value="";
-
-document.getElementById("bannerTitle").value="";
-
-loadBanners();
-
-});
-
-// =========================
-// Load Banner List
-// =========================
-
-import {
-getDocs,
-deleteDoc,
-doc,
-updateDoc
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
-
-async function loadBanners(){
-
-const bannerList=document.getElementById("bannerList");
-
-const snapshot=await getDocs(collection(db,"banners"));
-
-let html="";
-
-snapshot.forEach((bannerDoc)=>{
-
-const banner=bannerDoc.data();
-
-html+=`
-
-<div class="card">
-
-<img
-src="${banner.image}"
-style="
-width:100%;
-height:180px;
-object-fit:cover;
-border-radius:10px;
-margin-bottom:10px;
-">
-
-<h3>${banner.title || "No Title"}</h3>
-
-<p>
-
-Status :
-
-${banner.status ? "🟢 Active" : "🔴 Inactive"}
-
-</p>
-
-<button
-
-class="statusBtn"
-
-data-id="${bannerDoc.id}"
-
-data-status="${banner.status}">
-
-${banner.status ? "Deactivate" : "Activate"}
-
-</button>
-
-<button
-
-class="deleteBanner"
-
-data-id="${bannerDoc.id}">
-
-Delete
-
-</button>
-
-</div>
-
-`;
-
-});
-
-bannerList.innerHTML=html;
-
+    try {
+      if (isDelete) {
+        await deleteDoc(doc(db, "banners", id));
+      } else {
+        const currentStatus = button.dataset.status === "true";
+        await updateDoc(doc(db, "banners", id), {
+          status: !currentStatus
+        });
+      }
+      await loadBanners();
+    } catch (error) {
+      console.error("Banner action failed:", error);
+      alert("Banner update করা যায়নি। " + (error.message || ""));
+      button.disabled = false;
+    }
+  });
 }
 
-loadBanners();
-
-// =========================
-// Delete Banner
-// =========================
-
-document.addEventListener("click", async (e)=>{
-
-if(!e.target.classList.contains("deleteBanner")) return;
-
-const ok = confirm("Do you want to delete this banner?");
-
-if(!ok) return;
-
-await deleteDoc(doc(db,"banners",e.target.dataset.id));
-
-alert("✅ Banner Deleted Successfully");
-
-loadBanners();
-
-});
-
-// =========================
-// Active / Inactive
-// =========================
-
-document.addEventListener("click", async (e)=>{
-
-if(!e.target.classList.contains("statusBtn")) return;
-
-const currentStatus = e.target.dataset.status === "true";
-
-await updateDoc(doc(db,"banners",e.target.dataset.id),{
-
-status: !currentStatus
-
-});
-
-loadBanners();
-
-});
+await loadBanners();
