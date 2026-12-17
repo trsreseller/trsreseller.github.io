@@ -1170,7 +1170,7 @@ function setupGlobalClicks() {
             if (!categoryName) return;
 
             window.location.href =
-                `category-products.html?category=${encodeURIComponent(categoryName)}`;
+                `/category-products/?category=${encodeURIComponent(categoryName)}`;
 
             return;
         }
@@ -1189,7 +1189,7 @@ function setupGlobalClicks() {
             if (!categoryName) return;
 
             window.location.href =
-                `category-products.html?category=${encodeURIComponent(categoryName)}`;
+                `/category-products/?category=${encodeURIComponent(categoryName)}`;
 
             return;
         }
@@ -1212,7 +1212,7 @@ function setupGlobalClicks() {
             if (!productId) return;
 
             window.location.href =
-                `product.html?id=${encodeURIComponent(productId)}`;
+                `/product/?id=${encodeURIComponent(productId)}`;
         }
     });
 }
