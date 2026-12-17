@@ -4,7 +4,7 @@
 // AUTO UPDATE + CACHE FALLBACK
 // =====================================================
 
-const CACHE_NAME = "trs-reseller-v42";
+const CACHE_NAME = "trs-reseller-v43";
 
 const APP_SHELL = [
     "./",
@@ -123,11 +123,23 @@ self.addEventListener("fetch", event => {
                 return response;
 
             })
-            .catch(() => {
+            .catch(async () => {
+                // Prefer the exact offline route instead of always showing Home.
+                const exactCachedPage = await caches.match(event.request);
+                if (exactCachedPage) return exactCachedPage;
 
-                return caches.match("./")
-                    .then(homeResponse => homeResponse || caches.match("./index.html"));
+                const requestUrl = new URL(event.request.url);
+                const routeIndex = requestUrl.pathname.endsWith("/")
+                    ? requestUrl.pathname + "index.html"
+                    : requestUrl.pathname + "/index.html";
+                const cachedRoutePage = await caches.match(routeIndex);
+                if (cachedRoutePage) return cachedRoutePage;
 
+                if (requestUrl.pathname === "/" || requestUrl.pathname === "/index.html") {
+                    return (await caches.match("./")) || (await caches.match("./index.html")) || Response.error();
+                }
+
+                return (await caches.match("./404.html")) || Response.error();
             })
 
         );
