@@ -194,7 +194,15 @@ if (window.__TRS_SLIDER_INITIALIZED__) {
 
         const html = createSliderHTML(banners);
 
-        if (!html) return false;
+        if (!html) {
+            slider.innerHTML = "";
+            slider.dataset.trsSliderSignature = "";
+            if (sliderTimer !== null) {
+                clearInterval(sliderTimer);
+                sliderTimer = null;
+            }
+            return false;
+        }
 
         const newSignature = getBannerSignature(banners);
 
@@ -465,7 +473,15 @@ if (window.__TRS_SLIDER_INITIALIZED__) {
             });
 
 
-            if (banners.length === 0) return;
+            if (banners.length === 0) {
+                try { localStorage.removeItem(CACHE_KEY); } catch {}
+                renderSlider([], true);
+                if (sliderTimer !== null) {
+                    clearInterval(sliderTimer);
+                    sliderTimer = null;
+                }
+                return;
+            }
 
 
             // Save fresh data
