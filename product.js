@@ -46,6 +46,7 @@ onAuthStateChanged(auth, async user => {
         }
 
         try { localStorage.setItem("resellerLoggedIn", "true"); } catch (_) {}
+        document.documentElement.style.visibility = "";
     } catch (error) {
         console.error("Product page account verification failed:", error);
         try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
