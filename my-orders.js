@@ -577,9 +577,7 @@ function openOrderFromCard(card) {
         openOrderDetailsModal(
             order
         );
-
-    }
-);
+}
 
 
 /* =====================================================
