@@ -2,7 +2,7 @@
   "name": "TRS Reseller",
   "short_name": "TRS Reseller",
   "description": "TRS Reseller - Online Reselling Platform in Bangladesh",
-  "start_url": "./home/",
+  "start_url": "/",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "portrait",
