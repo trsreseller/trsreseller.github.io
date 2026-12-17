@@ -3032,6 +3032,9 @@ async function deliverOrderAndAddProfit(
             localOrder.profitAddedToWallet =
                 true;
 
+            localOrder.walletProfitReversed =
+                false;
+
 
             localOrder.walletProfit =
                 getOrderProfit(
