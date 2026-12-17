@@ -435,3 +435,22 @@ body{
     }
 
 }
+
+/* Nagad logo fallback: branded text, no broken external placeholder image */
+.nagad-logo-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    min-height: 76px;
+    padding: 0 22px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #f58220 0%, #ed1c24 100%);
+    color: #ffffff;
+    font-family: Arial, "Noto Sans Bengali", sans-serif;
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    box-shadow: 0 6px 18px rgba(237, 28, 36, 0.18);
+}
