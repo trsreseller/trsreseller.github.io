@@ -4,14 +4,14 @@
 // AUTO UPDATE + CACHE FALLBACK
 // =====================================================
 
-const CACHE_NAME = "trs-reseller-v32";
+const CACHE_NAME = "trs-reseller-v33";
 
 const APP_SHELL = [
     "./",
     "./index.html",
     "./style.css",
     "./manifest.json",
-    "./favicon.png"
+    "./favicon.png",\n    "./404.html"
 ];
 
 
