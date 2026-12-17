@@ -869,6 +869,8 @@ async function refreshOrderStatistics(uid) {
                         q
                     );
 
+                successfulOrderQuery = true;
+
 
                 snapshot.forEach(
                     (orderDoc) => {
@@ -926,6 +928,8 @@ async function refreshOrderStatistics(uid) {
                     await getDocs(
                         q
                     );
+
+                successfulOrderQuery = true;
 
 
                 snapshot.forEach(
