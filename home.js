@@ -738,11 +738,10 @@ function renderSearchResults(keyword) {
 
                 <div class="category-product-image-wrap">
 
-                    <img
-                        class="category-product-image"
-                        src="${image}"
-                        alt="${name}"
-                        loading="lazy">
+                    ${image
+                        ? `<img class="category-product-image" src="${image}" alt="${name}" loading="lazy" onerror="this.remove()">`
+                        : `<div class="homepage-product-image-placeholder"><i class="fas fa-image"></i></div>`
+                    }
 
                     ${ratingHTML}
 
