@@ -14,15 +14,23 @@ import {
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
+import { signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
 
 // =====================================================
 // CART
 // =====================================================
 
-let cart =
-    JSON.parse(
-        localStorage.getItem("cart")
-    ) || [];
+let cart = [];
+try {
+    const savedCart = JSON.parse(localStorage.getItem("cart") || "[]");
+    cart = Array.isArray(savedCart)
+        ? savedCart.filter(item => item && typeof item === "object")
+        : [];
+} catch (error) {
+    console.warn("Invalid checkout cart data was reset:", error);
+    try { localStorage.removeItem("cart"); } catch (_) {}
+}
 
 
 // =====================================================
@@ -1710,6 +1718,12 @@ function createCommonOrderData() {
         resellerId:
             user?.uid || "",
 
+        resellerUID:
+            user?.uid || "",
+
+        uid:
+            user?.uid || "",
+
         resellerEmail:
             user?.email || "",
 
@@ -1738,6 +1752,15 @@ function createCommonOrderData() {
             totalWholesale,
 
         totalProfit:
+            totalProfit,
+
+        profitTotal:
+            totalProfit,
+
+        resellerProfit:
+            totalProfit,
+
+        profit:
             totalProfit,
 
         deliveryCharge:
@@ -1918,39 +1941,87 @@ if (
 
             try {
 
-                const orderData =
-                    createCommonOrderData();
+                const user = auth.currentUser;
+                if (!user) {
+                    localStorage.removeItem("resellerLoggedIn");
+                    window.location.href = "/reseller-login/";
+                    return;
+                }
 
+                const resellerSnapshot = await getDoc(doc(db, "resellers", user.uid));
+                if (!resellerSnapshot.exists()) {
+                    await signOut(auth);
+                    localStorage.removeItem("resellerLoggedIn");
+                    alert("Reseller profile পাওয়া যায়নি। Support-এর সঙ্গে যোগাযোগ করুন।");
+                    window.location.href = "/reseller-login/";
+                    return;
+                }
 
-                const orderRef =
-                    await addDoc(
-                        collection(
-                            db,
-                            "orders"
-                        ),
-                        orderData
-                    );
+                const resellerStatus = String(resellerSnapshot.data().status || "").trim().toLowerCase();
+                if (resellerStatus !== "approved") {
+                    await signOut(auth);
+                    localStorage.removeItem("resellerLoggedIn");
+                    alert("আপনার reseller account বর্তমানে active/approved নয়।");
+                    window.location.href = "/reseller-login/";
+                    return;
+                }
 
+                const orderData = createCommonOrderData();
+                const selectedPayment = getSelectedPaymentMethod();
+                const paymentType = String(selectedPayment?.value || "COD").toUpperCase();
 
-                console.log(
-                    "✅ Order Created:",
-                    orderRef.id
-                );
+                if (paymentType === "COD") {
+                    const orderRef = await addDoc(collection(db, "orders"), {
+                        ...orderData,
+                        paymentMethod: "COD",
+                        paymentProvider: "Cash on Delivery"
+                    });
 
+                    console.log("✅ COD Order Created:", orderRef.id);
+                    localStorage.removeItem("cart");
+                    alert("✅ Order Placed Successfully!");
+                    window.location.href = "/my-orders/";
+                    return;
+                }
 
-                localStorage.removeItem(
-                    "cart"
-                );
+                const paymentPage = String(selectedPayment?.dataset?.paymentPage || "").trim();
+                if (!paymentPage) {
+                    throw new Error("এই payment method-এর payment page Admin Settings-এ সেট করা নেই।");
+                }
 
+                const paymentUrl = new URL(paymentPage, window.location.origin);
+                if (paymentUrl.origin !== window.location.origin) {
+                    throw new Error("Payment page অবশ্যই এই website-এর same domain-এ হতে হবে।");
+                }
 
-                alert(
-                    "✅ Order Placed Successfully!"
-                );
+                const paymentAmount = paymentType === "DELIVERY_ADVANCE"
+                    ? Math.round((deliveryCharge + paymentCharge) * 100) / 100
+                    : Math.round(grandTotal * 100) / 100;
 
+                if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+                    throw new Error("Advance payment amount সঠিক নয়। Delivery area ও payment settings পরীক্ষা করুন।");
+                }
 
-                window.location.href =
-                    "/my-orders/";
+                const pendingOrder = {
+                    ...orderData,
+                    uid: user.uid,
+                    resellerId: user.uid,
+                    resellerUID: user.uid,
+                    resellerEmail: user.email || "",
+                    paymentType,
+                    paymentAmount,
+                    productTotal: productsSubtotal,
+                    totalAmount: grandTotal,
+                    customerTotal: grandTotal,
+                    totalProfit,
+                    profitTotal: totalProfit,
+                    resellerProfit: totalProfit
+                };
 
+                localStorage.setItem("pendingPaymentOrder", JSON.stringify(pendingOrder));
+                paymentUrl.searchParams.set("amount", paymentAmount.toFixed(2));
+                window.location.href = paymentUrl.href;
+                return;
 
             } catch (error) {
 
@@ -2148,10 +2219,11 @@ document.addEventListener(
 
 normalizeCart();
 
-localStorage.setItem(
-    "cart",
-    JSON.stringify(cart)
-);
+try {
+    localStorage.setItem("cart", JSON.stringify(cart));
+} catch (error) {
+    console.error("Checkout cart could not be saved:", error);
+}
 
 renderDistricts();
 
