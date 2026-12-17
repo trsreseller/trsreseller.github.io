@@ -702,7 +702,7 @@ function setupHomepageCategoryNavigation() {
         event.stopImmediatePropagation();
 
         window.location.href =
-            "category-products.html?category=" +
+            "/category-products/?category=" +
             encodeURIComponent(category);
     }, true);
 }
