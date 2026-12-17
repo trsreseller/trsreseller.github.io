@@ -1945,6 +1945,16 @@ async function approveWithdrawal(){
                 0
             ) || 0;
 
+            // New requests count as withdrawn only when approved.
+            // Legacy requests already counted the amount at request time.
+            const shouldCountWithdrawalNow =
+                freshData.totalWithdrawnOnRequest === false;
+
+            const approvedTotalWithdrawn = Math.round((
+                totalWithdrawn +
+                (shouldCountWithdrawalNow ? Number(freshData.amount || 0) : 0)
+            ) * 100) / 100;
+
             transaction.update(withdrawalRef, {
                 status: "Approved",
                 transactionId,
@@ -1964,12 +1974,12 @@ async function approveWithdrawal(){
                     resellerData.totalProfit ??
                     0
                 ) || 0,
-                totalWithdrawn: Math.round((totalWithdrawn + Number(freshData.amount || 0)) * 100) / 100,
+                totalWithdrawn: approvedTotalWithdrawn,
                 updatedAt: new Date()
             }, { merge: true });
 
             transaction.set(resellerRef, {
-                totalWithdrawn: Math.round((Number(resellerData.totalWithdrawn || 0) + Number(freshData.amount || 0)) * 100) / 100
+                totalWithdrawn: approvedTotalWithdrawn
             }, { merge: true });
         });
 
@@ -2230,6 +2240,25 @@ async function cancelWithdrawal(){
                 const restoredBalance =
                     Math.round((currentBalance + amount) * 100) / 100;
 
+                const previousTotalWithdrawn = Number(
+                    oldWallet.totalWithdrawn ??
+                    resellerData.totalWithdrawn ??
+                    0
+                ) || 0;
+
+                // Older wallet code counted a withdrawal immediately.
+                // New requests explicitly defer this total until approval.
+                const wasCountedBeforeApproval =
+                    currentWithdrawal.totalWithdrawnOnRequest !== false;
+
+                const restoredTotalWithdrawn = Math.max(
+                    0,
+                    Math.round((
+                        previousTotalWithdrawn -
+                        (wasCountedBeforeApproval ? amount : 0)
+                    ) * 100) / 100
+                );
+
                 transaction.update(
                     resellerRef,
                     {
@@ -2249,15 +2278,15 @@ async function cancelWithdrawal(){
                             resellerData.totalProfit ??
                             0
                         ) || 0,
-                        totalWithdrawn: Number(
-                            oldWallet.totalWithdrawn ??
-                            resellerData.totalWithdrawn ??
-                            0
-                        ) || 0,
+                        totalWithdrawn: restoredTotalWithdrawn,
                         updatedAt: new Date()
                     },
                     { merge: true }
                 );
+
+                transaction.set(resellerRef, {
+                    totalWithdrawn: restoredTotalWithdrawn
+                }, { merge: true });
 
 
                 transaction.update(
