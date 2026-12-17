@@ -30,7 +30,7 @@ if (!isLoggedIn) {
                 </p>
 
                 <a
-                    href="reseller-login.html"
+                    href="reseller-/login/"
                     class="login-required-btn"
                 >
                     <i class="fas fa-right-to-bracket"></i>
@@ -771,7 +771,7 @@ function setupSidebar() {
 
 
             <a
-                href="category.html"
+                href="/category/"
                 class="sidebar-menu-item">
 
                 <i class="fas fa-layer-group"></i>
@@ -784,7 +784,7 @@ function setupSidebar() {
 
 
             <a
-                href="cart.html"
+                href="/cart/"
                 class="sidebar-menu-item">
 
                 <i class="fas fa-cart-shopping"></i>
@@ -797,7 +797,7 @@ function setupSidebar() {
 
 
             <a
-                href="resellers.html"
+                href="/resellers/"
                 id="productSidebarAccount"
                 class="sidebar-menu-item">
 
@@ -811,7 +811,7 @@ function setupSidebar() {
 
 
             <a
-                href="wishlist.html"
+                href="/wishlist/"
                 class="sidebar-menu-item">
 
                 <i class="fas fa-heart"></i>
@@ -824,7 +824,7 @@ function setupSidebar() {
 
 
             <a
-                href="my-orders.html"
+                href="/my-orders/"
                 class="sidebar-menu-item">
 
                 <i class="fas fa-box"></i>
@@ -1040,8 +1040,8 @@ function setupSidebar() {
 
                 window.location.href =
                     loggedIn
-                        ? "resellers.html"
-                        : "reseller-login.html";
+                        ? "/resellers/"
+                        : "reseller-/login/";
 
             }
         );
@@ -2710,7 +2710,7 @@ if (orderBtn) {
 
 
             window.location.href =
-                "checkout.html";
+                "/checkout/";
 
         }
     );
