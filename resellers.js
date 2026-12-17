@@ -1574,7 +1574,7 @@ if (logoutBtn) {
 
 
                 window.location.replace(
-                    "reseller-/login/"
+                    "/reseller-login/"
                 );
 
 
