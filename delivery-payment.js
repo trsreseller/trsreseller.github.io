@@ -88,6 +88,7 @@ let paymentMethods = [];
 let codEnabled = true;
 
 let editingPaymentIndex = -1;
+let editingDeliveryIndex = -1;
 
 
 // ==============================
@@ -108,16 +109,14 @@ async function loadSettings() {
                 snapshot.data();
 
 
-            deliveryAreas =
-                Array.isArray(data.deliveryAreas)
-                    ? data.deliveryAreas
-                    : [];
+            deliveryAreas = Array.isArray(data.deliveryAreas)
+                ? data.deliveryAreas.map((item, index) => ({id:String(item?.id || "area-"+index),name:String(item?.name || item?.title || "").trim(),charge:Math.max(0,Number(item?.charge)||0)})).filter(item=>item.name)
+                : [];
 
 
-            paymentMethods =
-                Array.isArray(data.paymentMethods)
-                    ? data.paymentMethods
-                    : [];
+            paymentMethods = Array.isArray(data.paymentMethods)
+                ? data.paymentMethods.map((item,index)=>({id:String(item?.id||"payment-"+index),name:String(item?.name||"").trim(),logo:String(item?.logo||""),pageUrl:String(item?.pageUrl||""),options:Array.isArray(item?.options)?item.options.filter(option=>["delivery","full"].includes(option)):[],active:item?.active!==false})).filter(item=>item.name)
+                : [];
 
 
             codEnabled =
@@ -135,14 +134,10 @@ async function loadSettings() {
 
     } catch (error) {
 
-        console.error(
-            "❌ Settings Load Error:",
-            error
-        );
-
-        alert(
-            "Settings load করা যায়নি।"
-        );
+        console.error("Settings Load Error:", error);
+        deliveryList.innerHTML = '<div class="empty-message">Settings load করা যায়নি। Internet বা Admin permission পরীক্ষা করে Refresh করুন।</div>';
+        paymentList.innerHTML = '<div class="empty-message">Payment settings load করা যায়নি। Refresh করে আবার চেষ্টা করুন।</div>';
+        alert("Delivery & Payment settings load করা যায়নি। আবার Refresh করে চেষ্টা করুন।");
 
     }
 
@@ -291,10 +286,7 @@ if (addDeliveryBtn) {
                 deliveryAreaInput.value.trim();
 
 
-            const charge =
-                Number(
-                    deliveryChargeInput.value
-                );
+            const charge = deliveryChargeInput.value.trim() === "" ? NaN : Number(deliveryChargeInput.value);
 
 
             if (!area) {
@@ -322,12 +314,7 @@ if (addDeliveryBtn) {
             }
 
 
-            const exists =
-                deliveryAreas.some(
-                    item =>
-                        item.name.toLowerCase() ===
-                        area.toLowerCase()
-                );
+            const exists = deliveryAreas.some((item,index)=>index!==editingDeliveryIndex && String(item.name||"").trim().toLowerCase()===area.toLowerCase());
 
 
             if (exists) {
@@ -341,23 +328,10 @@ if (addDeliveryBtn) {
             }
 
 
-            const newArea = {
-
-                id:
-                    Date.now().toString(),
-
-                name:
-                    area,
-
-                charge:
-                    charge
-
-            };
-
-
-            deliveryAreas.push(
-                newArea
-            );
+            const previousAreas = [...deliveryAreas];
+            const newArea = {id:editingDeliveryIndex>=0?deliveryAreas[editingDeliveryIndex].id:Date.now().toString(),name:area,charge};
+            if(editingDeliveryIndex>=0) deliveryAreas[editingDeliveryIndex]=newArea;
+            else deliveryAreas.push(newArea);
 
 
             try {
@@ -368,23 +342,18 @@ if (addDeliveryBtn) {
                 await saveSettings();
 
 
-                deliveryAreaInput.value =
-                    "";
-
-                deliveryChargeInput.value =
-                    "";
-
-
+                deliveryAreaInput.value = "";
+                deliveryChargeInput.value = "";
+                editingDeliveryIndex = -1;
+                addDeliveryBtn.innerHTML = '<i class="fas fa-plus"></i> Add Area';
                 renderDeliveryAreas();
 
 
             } catch (error) {
 
-                deliveryAreas.pop();
-
-                alert(
-                    "Delivery area save করা যায়নি।"
-                );
+                deliveryAreas = previousAreas;
+                renderDeliveryAreas();
+                alert("Delivery area save করা যায়নি। আবার চেষ্টা করুন।");
 
             } finally {
 
@@ -451,11 +420,8 @@ function renderDeliveryAreas() {
 
 
                     <div class="settings-item-actions">
-
-                        <button
-                            class="delete-btn"
-                            onclick="deleteDeliveryArea(${index})"
-                        >
+                        <button type="button" class="edit-btn" aria-label="Edit delivery area" onclick="editDeliveryArea(${index})"><i class="fas fa-pen"></i></button>
+                        <button type="button" class="delete-btn" aria-label="Delete delivery area" onclick="deleteDeliveryArea(${index})">
 
                             <i class="fas fa-trash"></i>
 
@@ -474,6 +440,16 @@ function renderDeliveryAreas() {
 // ==============================
 // DELETE DELIVERY AREA
 // ==============================
+
+window.editDeliveryArea = function(index) {
+    const item=deliveryAreas[index]; if(!item)return;
+    editingDeliveryIndex=index;
+    deliveryAreaInput.value=item.name;
+    deliveryChargeInput.value=String(item.charge);
+    addDeliveryBtn.innerHTML='<i class="fas fa-save"></i> Update Area';
+    deliveryAreaInput.scrollIntoView({behavior:"smooth",block:"center"});
+    deliveryAreaInput.focus();
+};
 
 window.deleteDeliveryArea =
 async function(index) {
@@ -601,25 +577,14 @@ if (savePaymentBtn) {
             }
 
 
-            if (!logo) {
-
-                alert(
-                    "Payment logo URL দিন।"
-                );
-
+            if (logo && !isValidHttpUrl(logo)) {
+                alert("সঠিক Logo URL দিন (http:// অথবা https://)।");
                 return;
-
             }
 
-
-            if (!page) {
-
-                alert(
-                    "Payment Page URL দিন।"
-                );
-
+            if (!isValidPaymentPage(page)) {
+                alert("সঠিক Payment Page URL দিন। উদাহরণ: bkash-payment.html অথবা https://example.com/pay");
                 return;
-
             }
 
 
@@ -661,8 +626,9 @@ if (savePaymentBtn) {
             }
 
 
-            const oldData =
-                [...paymentMethods];
+            const duplicate=paymentMethods.some((item,index)=>index!==editingPaymentIndex && String(item.name||"").trim().toLowerCase()===name.toLowerCase());
+            if(duplicate){alert("এই Payment Method আগে থেকেই আছে।");return;}
+            const oldData=[...paymentMethods];
 
 
             const paymentData = {
@@ -801,12 +767,14 @@ if (cancelPaymentBtn) {
         "click",
         () => {
 
-            paymentForm.classList.remove(
-                "show"
-            );
-
-            editingPaymentIndex =
-                -1;
+            paymentForm.classList.remove("show");
+            editingPaymentIndex = -1;
+            savePaymentBtn.innerText = "Save Payment Method";
+            paymentNameInput.value = "";
+            paymentLogoInput.value = "";
+            paymentPageInput.value = "";
+            deliveryAdvanceOption.checked = false;
+            fullPaymentOption.checked = false;
 
         }
     );
@@ -894,10 +862,8 @@ function renderPaymentMethods() {
 
                         <div class="payment-actions">
 
-                            <button
-                                class="edit-btn"
-                                onclick="editPaymentMethod(${index})"
-                            >
+                            <button type="button" class="toggle-payment-btn ${item.active!==false?"":"is-off"}" onclick="togglePaymentMethod(${index})">${item.active!==false?"Active":"Inactive"}</button>
+                            <button type="button" class="edit-btn" aria-label="Edit payment method" onclick="editPaymentMethod(${index})">
 
                                 <i class="fas fa-pen"></i>
 
@@ -964,6 +930,13 @@ function renderPaymentMethods() {
 // EDIT PAYMENT METHOD
 // ==============================
 
+window.togglePaymentMethod=async function(index){
+    const item=paymentMethods[index];if(!item)return;
+    const old=[...paymentMethods];paymentMethods[index]={...item,active:item.active===false};
+    try{await saveSettings();renderPaymentMethods();}
+    catch(error){paymentMethods=old;renderPaymentMethods();alert("Payment Method status পরিবর্তন করা যায়নি।");console.error(error);}
+};
+
 window.editPaymentMethod =
 function(index) {
 
@@ -979,9 +952,8 @@ function(index) {
         index;
 
 
-    paymentForm.classList.add(
-        "show"
-    );
+    paymentForm.classList.add("show");
+    savePaymentBtn.innerText = "Update Payment Method";
 
 
     paymentNameInput.value =
@@ -1069,6 +1041,15 @@ async function(index) {
 // ESCAPE HTML
 // ==============================
 
+function isValidHttpUrl(value){
+    try{const u=new URL(value);return u.protocol==="http:"||u.protocol==="https:";}catch{return false;}
+}
+function isValidPaymentPage(value){
+    const v=String(value||"").trim();
+    if(!v||/[<>"'\\]/.test(v))return false;
+    if(/^https?:\/\//i.test(v))return isValidHttpUrl(v);
+    return /^[a-zA-Z0-9_./-]+(?:\?[a-zA-Z0-9_=&%-]*)?$/.test(v)&&!v.startsWith("//");
+}
 function escapeHTML(value) {
 
     return String(value ?? "")
