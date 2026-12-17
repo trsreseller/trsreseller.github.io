@@ -1199,10 +1199,7 @@ document.addEventListener(
             );
 
 
-        let cart =
-            JSON.parse(
-                localStorage.getItem("cart")
-            ) || [];
+        let cart = readCartStorage();
 
 
         // =========================================
