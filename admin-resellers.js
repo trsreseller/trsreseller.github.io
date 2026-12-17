@@ -138,13 +138,11 @@ onAuthStateChanged(
     auth,
     (user) => {
 
-        if (!user) {
-
-            window.location.href =
-                "admin-login.html";
-
+        if (!isAuthorizedAdminUser(user)) {
+            signOut(auth).finally(() => {
+                window.location.replace("admin-login.html");
+            });
             return;
-
         }
 
         initializeResellers();
