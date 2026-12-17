@@ -149,15 +149,31 @@ onAuthStateChanged(
     async (user) => {
 
         if (!user) {
-
-            window.location.replace(
-                "reseller-/login/"
-            );
-
+            try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+            window.location.replace("/reseller-login/");
             return;
-
         }
 
+        // Verify the live reseller status before rendering cached dashboard data.
+        try {
+            const profileSnapshot = await getDoc(doc(db, "resellers", user.uid));
+            const profileStatus = profileSnapshot.exists()
+                ? String(profileSnapshot.data()?.status || "").trim().toLowerCase()
+                : "";
+
+            if (profileStatus !== "approved") {
+                try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+                await signOut(auth);
+                window.location.replace("/reseller-login/?reason=account-status");
+                return;
+            }
+        } catch (verificationError) {
+            console.error("Reseller access verification failed:", verificationError);
+            try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
+            await signOut(auth).catch(() => {});
+            window.location.replace("/reseller-login/?reason=verification");
+            return;
+        }
 
         /*
          * Prevent duplicate initialization.
