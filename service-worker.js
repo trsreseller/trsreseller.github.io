@@ -4,7 +4,7 @@
 // AUTO UPDATE + CACHE FALLBACK
 // =====================================================
 
-const CACHE_NAME = "trs-reseller-v10";
+const CACHE_NAME = "trs-reseller-v11";
 
 const APP_SHELL = [
     "./",
