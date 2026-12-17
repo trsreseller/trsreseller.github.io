@@ -4,6 +4,7 @@
 // =========================================
 
 import { db, auth } from "./firebase.js";
+import { collection, doc, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
     onAuthStateChanged,
     signOut
@@ -223,8 +224,8 @@ async function loadResellers(
             (a, b) => {
 
                 return (
-                    getDateValue(a.createdAt) -
-                    getDateValue(b.createdAt)
+                    getDateValue(b.createdAt) -
+                    getDateValue(a.createdAt)
                 );
 
             }
@@ -2155,10 +2156,8 @@ function getBalance(
     reseller
 ) {
 
-    const wallet =
-        Number(
-            reseller.wallet
-        );
+    const walletValue = reseller.wallet;
+    const wallet = walletValue === undefined || walletValue === null || walletValue === "" ? NaN : Number(walletValue);
 
 
     if (
@@ -2172,10 +2171,8 @@ function getBalance(
     }
 
 
-    const balance =
-        Number(
-            reseller.balance
-        );
+    const balanceValue = reseller.balance;
+    const balance = balanceValue === undefined || balanceValue === null || balanceValue === "" ? NaN : Number(balanceValue);
 
 
     if (
@@ -2203,22 +2200,10 @@ function buildSearchText(
 ) {
 
     return [
-
-        reseller.fullName,
-
-        reseller.shopName,
-
-        reseller.phone,
-
-        reseller.email
-
-    ]
-
-        .filter(Boolean)
-
-        .join(" ")
-
-        .toLowerCase();
+        reseller.fullName, reseller.shopName, reseller.phone, reseller.email,
+        reseller.uid, reseller.id, reseller.address, reseller.district,
+        reseller.upazila, reseller.postOffice
+    ].filter(value => value !== undefined && value !== null).join(" ").toLowerCase();
 
 }
 
