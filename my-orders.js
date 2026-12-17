@@ -962,6 +962,8 @@ document.addEventListener(
         if (!confirmed)
             return;
 
+        button.disabled = true;
+        button.textContent = "Cancelling...";
 
         try {
 
