@@ -17,9 +17,10 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
-import {
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { isAuthorizedAdminUser, requireAdminAccess } from "./admin-guard.js";
+
+await requireAdminAccess();
 
 
 // =====================================================
@@ -286,11 +287,9 @@ if (productEditorView) {
 
 onAuthStateChanged(auth, async (user) => {
 
-    if (!user) {
-
-        window.location.href =
-            "admin-login.html";
-
+    if (!isAuthorizedAdminUser(user)) {
+        await signOut(auth).catch(() => {});
+        window.location.replace("admin-login.html");
         return;
     }
 
