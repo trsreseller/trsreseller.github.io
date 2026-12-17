@@ -515,63 +515,15 @@
 <!-- SCRIPTS -->
 
 <script>
-
-document.getElementById("sidebarLogout").onclick =
-function(){
-
-    if(
-        confirm(
-            "Are you sure you want to logout?"
-        )
-    ){
-
-        localStorage.removeItem(
-            "adminLoggedIn"
-        );
-
-        window.location.href =
-            "admin-login.html";
-
-    }
-
-};
-
-
-const menuBtn =
-document.getElementById("menuBtn");
-
-const sidebar =
-document.querySelector(".sidebar");
-
-const overlay =
-document.getElementById("overlay");
-
-
-menuBtn.onclick =
-function(){
-
-    sidebar.classList.toggle("show");
-
-    overlay.classList.toggle("show");
-
-};
-
-
-overlay.onclick =
-function(){
-
-    sidebar.classList.remove("show");
-
-    overlay.classList.remove("show");
-
-};
-
+const menuBtn = document.getElementById("menuBtn");
+const sidebar = document.querySelector(".sidebar");
+const overlay = document.getElementById("overlay");
+menuBtn.onclick = () => { sidebar.classList.toggle("show"); overlay.classList.toggle("show"); };
+overlay.onclick = () => { sidebar.classList.remove("show"); overlay.classList.remove("show"); };
 </script>
-
-
 <script
     type="module"
-    src="withdrawals.js"
+    src="withdrawals.js?v=20261217-admin-guard"
 ></script>
 
 </body>
