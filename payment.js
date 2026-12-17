@@ -307,10 +307,10 @@ async function(methodId) {
 
             /*
              * Relative URL:
-             * bkash-payment.html
+             * /bkash-payment/
              *
              * অথবা:
-             * nagad-payment.html
+             * /nagad-payment/
              */
 
             paymentUrl =
