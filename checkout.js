@@ -1943,7 +1943,7 @@ if (
 
                 const user = auth.currentUser;
                 if (!user) {
-                    localStorage.removeItem("resellerLoggedIn");
+                    try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
                     window.location.href = "/reseller-login/";
                     return;
                 }
@@ -1951,7 +1951,7 @@ if (
                 const resellerSnapshot = await getDoc(doc(db, "resellers", user.uid));
                 if (!resellerSnapshot.exists()) {
                     await signOut(auth);
-                    localStorage.removeItem("resellerLoggedIn");
+                    try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
                     alert("Reseller profile পাওয়া যায়নি। Support-এর সঙ্গে যোগাযোগ করুন।");
                     window.location.href = "/reseller-login/";
                     return;
@@ -1960,7 +1960,7 @@ if (
                 const resellerStatus = String(resellerSnapshot.data().status || "").trim().toLowerCase();
                 if (resellerStatus !== "approved") {
                     await signOut(auth);
-                    localStorage.removeItem("resellerLoggedIn");
+                    try { localStorage.removeItem("resellerLoggedIn"); } catch (_) {}
                     alert("আপনার reseller account বর্তমানে active/approved নয়।");
                     window.location.href = "/reseller-login/";
                     return;
@@ -1978,7 +1978,9 @@ if (
                     });
 
                     console.log("✅ COD Order Created:", orderRef.id);
-                    localStorage.removeItem("cart");
+                    try { localStorage.removeItem("cart"); } catch (storageError) {
+                        console.warn("Order created but cart could not be cleared:", storageError);
+                    }
                     alert("✅ Order Placed Successfully!");
                     window.location.href = "/my-orders/";
                     return;
