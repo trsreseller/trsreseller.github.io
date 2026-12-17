@@ -176,6 +176,22 @@ textarea,
     margin:0;
 }
 
+.header-logo-fallback{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    color:#2563eb;
+    font-size:18px;
+    line-height:1;
+    font-weight:800;
+    letter-spacing:-.45px;
+    white-space:nowrap;
+}
+
+.header-logo img:not([src]){
+    display:none !important;
+}
+
 
 /* =========================================================
    HEADER RIGHT
@@ -2504,6 +2520,10 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(4){
 
         max-width:140px;
         max-height:42px;
+    }
+
+    .header-logo-fallback{
+        font-size:16px;
     }
 
     .header-right{
