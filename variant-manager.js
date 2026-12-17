@@ -1,3 +1,9 @@
+import { requireAdminAccess } from "./admin-guard.js";
+
+if (!(await requireAdminAccess())) {
+    throw new Error("Admin access required.");
+}
+
 // =====================================================
 // TRS ADMIN - VARIANT MANAGER
 // =====================================================
