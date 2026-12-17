@@ -218,6 +218,21 @@ function normalizeProduct(product, id) {
         product.productCategory ??
         "";
 
+    const rawCategoryNames =
+        Array.isArray(product.categoryNames) ? product.categoryNames :
+        Array.isArray(product.categories) ? product.categories :
+        [];
+
+    const categoryNames = [...new Set(
+        [category, ...rawCategoryNames]
+            .map(value => String(value ?? "").trim())
+            .filter(Boolean)
+    )];
+
+    const status = String(
+        product.status ?? product.productStatus ?? "Active"
+    ).trim().toLowerCase();
+
     const name =
         product.name ??
         product.title ??
@@ -251,6 +266,8 @@ function normalizeProduct(product, id) {
         name: String(name),
         sku: String(sku),
         category: String(category),
+        categoryNames,
+        status,
         image: String(productImage),
 
         price: Number(price) || 0,
@@ -284,9 +301,11 @@ function normalizeProduct(product, id) {
 // =====================================================
 
 function isResellerLoggedIn() {
-    return (
-        localStorage.getItem("resellerLoggedIn") === "true"
-    );
+    try {
+        return localStorage.getItem("resellerLoggedIn") === "true";
+    } catch {
+        return false;
+    }
 }
 
 
@@ -370,10 +389,13 @@ function renderHomepageProducts(
         const categoryProducts = products
             .filter(product => {
                 return (
-                    String(product.category || "")
-                        .trim()
-                        .toLowerCase() ===
-                    categoryName.trim().toLowerCase()
+                    (Array.isArray(product.categoryNames)
+                        ? product.categoryNames
+                        : [product.category || ""]
+                    ).some(name =>
+                        String(name || "").trim().toLowerCase() ===
+                        categoryName.trim().toLowerCase()
+                    )
                 );
             })
             .slice(0, 10);
@@ -846,17 +868,18 @@ function loadCachedHome() {
     }
 
     if (Array.isArray(cachedProducts)) {
-
-    currentProducts = cachedProducts.map(product => {
-
-        return {
-            ...product,
-            sku: String(product.sku ?? "")
-        };
-
-    });
-
-}
+        currentProducts = cachedProducts.map(product => {
+            const names = Array.isArray(product.categoryNames)
+                ? product.categoryNames
+                : [product.category || ""];
+            return {
+                ...product,
+                sku: String(product.sku ?? ""),
+                categoryNames: [...new Set(names.map(value => String(value || "").trim()).filter(Boolean))],
+                status: String(product.status || "active").toLowerCase()
+            };
+        }).filter(product => product.status === "active" || product.status === "");
+    }
 
     if (
         currentCategories.length > 0 &&
@@ -900,14 +923,9 @@ async function refreshHomepage() {
                 })
         );
 
-        const products = productSnapshot.docs.map(
-            document => {
-                return normalizeProduct(
-                    document.data(),
-                    document.id
-                );
-            }
-        );
+        const products = productSnapshot.docs
+            .map(document => normalizeProduct(document.data(), document.id))
+            .filter(product => product.status === "active" || product.status === "");
 
         const categoriesChanged = dataChanged(
             currentCategories,
@@ -954,6 +972,21 @@ async function refreshHomepage() {
 
 function initHomepage() {
     loadCachedHome();
+
+    if (!currentCategories.length) {
+        const categoryGrid = document.getElementById("categoryGrid");
+        if (categoryGrid && !categoryGrid.children.length) {
+            categoryGrid.innerHTML = '<p class="homepage-data-message">Loading categories...</p>';
+        }
+    }
+
+    if (!currentProducts.length) {
+        const productsContainer = document.getElementById("homepageProducts");
+        if (productsContainer && !productsContainer.children.length) {
+            productsContainer.innerHTML = '<p class="homepage-data-message">Loading products...</p>';
+        }
+    }
+
     refreshHomepage();
 }
 
