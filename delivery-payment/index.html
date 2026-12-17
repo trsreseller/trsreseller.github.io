@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Delivery & Payment Settings</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css?v=20261217-modern">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{--dp-ink:#17243b;--dp-muted:#718096;--dp-line:#e7edf5;--dp-blue:#2563eb;--dp-bg:#f4f7fc}*{box-sizing:border-box}body{background:var(--dp-bg)!important;color:var(--dp-ink);font-family:Inter,system-ui,sans-serif}
+.settings-container{width:calc(100% - 264px);max-width:none;margin:26px 0 0 264px;padding:0 30px 48px}.dp-page-intro{margin:0 0 22px}.dp-page-intro h1{margin:0;font-size:24px;font-weight:800}.dp-page-intro p{margin:7px 0 0;color:var(--dp-muted);font-size:13px}
+.dp-section{padding:23px!important;margin:0 0 18px!important;background:#fff;border:1px solid var(--dp-line)!important;border-radius:18px!important;box-shadow:0 8px 28px #14274a0e!important}.dp-section-heading{display:flex;align-items:center;gap:12px;margin:0 0 6px}.dp-section-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#edf4ff;color:var(--dp-blue);font-size:17px}.dp-section h2{margin:0;font-size:17px;font-weight:800}.dp-section>p{margin:0 0 20px 54px;color:var(--dp-muted);font-size:12.5px;line-height:1.6}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:12px;align-items:end}.form-group{display:flex;flex-direction:column;gap:7px;min-width:0}.form-group label{font-size:12px;font-weight:750;color:#43536d}.form-group input{width:100%;min-height:45px;padding:11px 13px;border:1px solid #dfe6f0;border-radius:11px;background:#fff;color:var(--dp-ink);font-size:13px;outline:none}.form-group input:focus{border-color:#8bb2ff;box-shadow:0 0 0 3px #2563eb1a}
+.primary-btn,.cancel-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:45px;padding:0 17px;border-radius:11px;font-size:12.5px;font-weight:750;cursor:pointer}.primary-btn{border:0;background:linear-gradient(105deg,#2563eb,#3478f6);color:#fff;box-shadow:0 5px 13px #2563eb26}.primary-btn:hover{background:#1d4ed8;transform:translateY(-1px)}.primary-btn:disabled{opacity:.55;cursor:not-allowed}.cancel-btn{border:1px solid var(--dp-line);background:#fff;color:#52627a}
+.settings-list{display:grid;gap:10px;margin-top:18px}.settings-item,.payment-method{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 16px;margin:0;background:#f9fbfe;border:1px solid var(--dp-line);border-radius:14px}.settings-item-info{min-width:0}.settings-item-name,.payment-name{font-size:14px;font-weight:800;overflow-wrap:anywhere}.settings-item-price{margin-top:5px;color:var(--dp-blue);font-size:12px;font-weight:700}.settings-item-actions,.payment-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.delete-btn,.edit-btn,.toggle-payment-btn{display:inline-flex;align-items:center;justify-content:center;width:39px;height:39px;border:0;border-radius:10px;cursor:pointer}.delete-btn{background:#fff0f0;color:#dc2626}.edit-btn{background:#eaf2ff;color:#2563eb}.toggle-payment-btn{width:auto;padding:0 12px;background:#edf8f1;color:#15803d;font-size:11px;font-weight:800}.toggle-payment-btn.is-off{background:#fff2e9;color:#c2410c}
+.cod-box{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 18px;background:#f9fbfe;border:1px solid var(--dp-line);border-radius:14px}.cod-info h3{margin:0 0 5px;font-size:14px;font-weight:800}.cod-info p{margin:0;color:var(--dp-muted);font-size:12px;line-height:1.5}.status-badge{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:5px 10px;border-radius:30px;font-size:10px;font-weight:850}.status-on,.active-badge{background:#e7f8ee;color:#15803d}.status-off,.inactive-badge{background:#fff0f0;color:#dc2626}.switch{position:relative;display:inline-block;width:54px;height:30px;flex:0 0 54px}.switch input{position:absolute;width:1px;height:1px;opacity:0}.slider{position:absolute;inset:0;border-radius:30px;background:#cbd5e1;cursor:pointer;transition:.2s}.slider:before{content:"";position:absolute;width:22px;height:22px;left:4px;top:4px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0002;transition:.2s}.switch input:checked+.slider{background:#22c55e}.switch input:checked+.slider:before{transform:translateX(24px)}.switch input:focus-visible+.slider{outline:3px solid #2563eb55;outline-offset:3px}
+.payment-add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}.payment-form{display:none;margin-top:18px;padding:20px;background:#f8faff;border:1px solid #dce8fb;border-radius:15px}.payment-form.show{display:block}.payment-form h3{margin:0 0 16px;font-size:15px;font-weight:800}.payment-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.payment-form .full{grid-column:1/-1}.payment-options{margin-top:18px}.payment-options-title{margin-bottom:8px;font-size:12px;font-weight:800}.checkbox-option{display:flex;align-items:center;gap:9px;padding:8px 0;color:#52627a;font-size:12px}.checkbox-option input{width:16px;height:16px;accent-color:var(--dp-blue)}.form-buttons{display:flex;gap:9px;margin-top:18px}
+.payment-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.payment-header-left{display:flex;align-items:center;gap:12px;min-width:0}.payment-logo-preview{width:49px;height:49px;flex:0 0 49px;object-fit:contain;padding:5px;border:1px solid var(--dp-line);border-radius:12px;background:#fff}.active-badge,.inactive-badge{display:inline-flex;margin-top:6px;padding:4px 8px;border-radius:30px;font-size:10px;font-weight:800}.payment-options-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.payment-option{padding:7px 10px;border-radius:8px;background:#eef5ff;color:#486080;font-size:11px}.payment-option i{margin-right:5px;color:#16a34a}.payment-page-link{margin-top:10px;color:var(--dp-blue);font-size:11px;overflow-wrap:anywhere}.empty-message{padding:22px;text-align:center;background:#f9fbfe;border:1px dashed #dbe4f0;border-radius:13px;color:var(--dp-muted);font-size:12px}
+@media(max-width:768px){.settings-container{width:100%;margin:18px 0 0;padding:0 14px 34px}.dp-page-intro h1{font-size:20px}.dp-section{padding:17px!important}.dp-section>p{margin-left:0}.form-grid{grid-template-columns:1fr 1fr}.form-grid .primary-btn{grid-column:1/-1}.payment-form-grid{grid-template-columns:1fr}.payment-form .full{grid-column:auto}}
+@media(max-width:520px){.settings-container{padding:0 11px 28px}.dp-page-intro h1{font-size:18px}.dp-section{padding:14px!important;border-radius:15px!important}.dp-section-heading{gap:9px}.dp-section-icon{width:37px;height:37px;flex-basis:37px;font-size:15px}.dp-section h2{font-size:15px}.form-grid,.payment-add-row{grid-template-columns:1fr}.form-grid .primary-btn{grid-column:auto}.settings-item,.payment-method{align-items:flex-start;padding:12px;gap:10px}.settings-item-actions,.payment-actions{gap:6px}.delete-btn,.edit-btn{width:35px;height:35px}.payment-header{flex-direction:column}.payment-actions{align-self:flex-end}.cod-box{padding:14px}.form-buttons{flex-wrap:wrap}.form-buttons button{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+
+<link rel="canonical" href="https://trsreseller.xyz/delivery-payment/">
+</head>
+
+
+<body>
+<div id="overlay" class="sidebar-overlay"></div>
+<aside class="sidebar" aria-label="Admin navigation">
+<h2>TRS Reseller Admin</h2><ul>
+<li onclick="location.href='admin.html'"><i class="fas fa-house"></i><span>Dashboard</span></li>
+<li onclick="location.href='products.html'"><i class="fas fa-box"></i><span>Products</span></li>
+<li onclick="location.href='categories.html'"><i class="fas fa-layer-group"></i><span>Categories</span></li>
+<li onclick="location.href='banners.html'"><i class="fas fa-images"></i><span>Banners</span></li>
+<li onclick="location.href='orders.html'"><i class="fas fa-cart-shopping"></i><span>Orders</span></li>
+<li onclick="location.href='admin-resellers.html'"><i class="fas fa-users"></i><span>Resellers</span></li>
+<li onclick="location.href='withdrawals.html'"><i class="fas fa-money-bill-transfer"></i><span>Withdrawals</span></li>
+<li class="active" aria-current="page"><i class="fas fa-truck"></i><span>Delivery & Payment</span></li>
+<li onclick="location.href='settings.html'"><i class="fas fa-gear"></i><span>Settings</span></li>
+<li id="sidebarLogout"><i class="fas fa-right-from-bracket"></i><span>Logout</span></li>
+</ul></aside>
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header class="admin-header">
+
+<button type="button" id="menuBtn" aria-label="Open admin navigation"><i class="fas fa-bars"></i></button>
+
+<div style="display:flex;align-items:center;width:100%;">
+<h2>Delivery & Payment Settings</h2>
+</div>
+
+</header>
+
+
+<div class="settings-container"><div class="dp-page-intro"><h1>Delivery &amp; Payment</h1><p>Manage delivery charges, cash on delivery and customer payment options.</p></div>
+
+
+<!-- =========================
+     DELIVERY AREA
+========================= -->
+
+<section class="settings-section dp-section">
+
+<div class="dp-section-heading"><span class="dp-section-icon"><i class="fas fa-truck"></i></span><h2>Delivery Areas</h2></div>
+
+<p>
+Set delivery areas and their charges.
+</p>
+
+
+<div class="form-grid">
+
+<div class="form-group">
+
+<label>
+Delivery Area
+</label>
+
+<input
+type="text"
+id="deliveryAreaInput"
+placeholder="Example: Inside Dhaka"
+>
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+Charge
+</label>
+
+<input
+type="number"
+id="deliveryChargeInput"
+placeholder="৳"
+min="0"
+>
+
+</div>
+
+
+<button
+id="addDeliveryBtn"
+type="button"
+class="primary-btn"
+>
+
+Add Area
+
+</button>
+
+</div>
+
+
+<div
+id="deliveryList"
+class="settings-list"
+>
+
+<div class="empty-message">
+Loading...
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =========================
+     CASH ON DELIVERY
+========================= -->
+
+<section class="settings-section dp-section">
+
+<div class="dp-section-heading"><span class="dp-section-icon"><i class="fas fa-money-bill-wave"></i></span><h2>Cash on Delivery</h2></div>
+
+<p>
+Cash on Delivery is built into the checkout system. You only need to turn it ON or OFF.
+</p>
+
+
+<div class="cod-box">
+
+<div class="cod-info">
+
+<h3>
+Cash on Delivery
+</h3>
+
+<p>
+Customers can place orders directly without advance payment.
+</p>
+
+<div
+id="codStatus"
+class="status-badge status-on"
+>
+
+ON
+
+</div>
+
+</div>
+
+
+<label class="switch">
+
+<input
+type="checkbox"
+id="codToggle"
+checked
+>
+
+<span class="slider"></span>
+
+</label>
+
+</div>
+
+</section>
+
+
+
+<!-- =========================
+     PAYMENT METHODS
+========================= -->
+
+<section class="settings-section dp-section">
+
+<div class="dp-section-heading"><span class="dp-section-icon"><i class="fas fa-credit-card"></i></span><h2>Advance Payment Methods</h2></div>
+
+<p>
+Add bKash, Nagad, Rocket, Bank or any other payment method.
+</p>
+
+
+<div class="form-grid">
+
+<div class="form-group">
+
+<label>
+Payment Method Name
+</label>
+
+<input
+type="text"
+id="paymentMethodInput"
+placeholder="Example: bKash"
+>
+
+</div>
+
+
+<div></div>
+
+
+<button
+id="addPaymentBtn"
+type="button"
+class="primary-btn"
+>
+
+<i class="fas fa-plus"></i>
+Add Payment
+
+</button>
+
+</div>
+
+
+
+<!-- =========================
+     PAYMENT FORM
+========================= -->
+
+<div
+id="paymentForm"
+class="payment-form"
+>
+
+<h3>
+Payment Method Details
+</h3>
+
+
+<div class="payment-form-grid">
+
+
+<div class="form-group">
+
+<label>
+Payment Method Name
+</label>
+
+<input
+type="text"
+id="paymentNameInput"
+placeholder="Example: bKash"
+>
+
+</div>
+
+
+<div class="form-group">
+
+<label>
+Logo URL
+</label>
+
+<input
+type="url"
+id="paymentLogoInput"
+placeholder="https://example.com/logo.png"
+>
+
+</div>
+
+
+<div class="form-group full">
+
+<label>
+Payment Page URL
+</label>
+
+<input
+type="text"
+id="paymentPageInput"
+placeholder="Example: bkash-payment.html"
+>
+
+</div>
+
+
+</div>
+
+
+
+<div class="payment-options">
+
+<div class="payment-options-title">
+
+Payment Type
+
+</div>
+
+
+<label class="checkbox-option">
+
+<input
+type="checkbox"
+id="deliveryAdvanceOption"
+>
+
+<span>
+Pay Delivery Charge in Advance
+</span>
+
+</label>
+
+
+<label class="checkbox-option">
+
+<input
+type="checkbox"
+id="fullPaymentOption"
+>
+
+<span>
+Full Payment in Advance
+</span>
+
+</label>
+
+
+</div>
+
+
+
+<div class="form-buttons">
+
+<button
+id="savePaymentBtn"
+type="button"
+class="primary-btn"
+>
+
+Save Payment Method
+
+</button>
+
+
+<button
+id="cancelPaymentBtn"
+type="button"
+class="cancel-btn"
+>
+
+Cancel
+
+</button>
+
+</div>
+
+</div>
+
+
+
+<!-- Payment List -->
+
+<div
+id="paymentList"
+class="settings-list"
+>
+
+<div class="empty-message">
+Loading payment methods...
+</div>
+
+</div>
+
+</section>
+
+
+</div>
+
+
+<script
+type="module"
+src="delivery-payment.js?v=20261217-delivery-audit">
+</script>
+
+
+<script>
+const menuBtn=document.getElementById("menuBtn");
+const sidebar=document.querySelector(".sidebar");
+const overlay=document.getElementById("overlay");
+menuBtn?.addEventListener("click",()=>{sidebar.classList.toggle("show");overlay.classList.toggle("show");});
+overlay?.addEventListener("click",()=>{sidebar.classList.remove("show");overlay.classList.remove("show");});
+</script>
+</body>
+
+</html>
