@@ -7189,22 +7189,24 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(5){animation-delay:180ms !im
 }
 
 
-/* FOOTER: OFFICIAL BRAND COLORS FOR SOCIAL ICONS */
-.app-footer .support-item.whatsapp i,
-.app-footer .support-item.channel i {
-    color: #25D366 !important;
-}
-.app-footer .support-item.facebook i,
-.app-footer .support-item.facebook-page i {
-    color: #1877F2 !important;
-}
 
-/* FOOTER SOCIAL ICONS: OFFICIAL BRAND COLORS */
+
+/* OFFICIAL WHATSAPP & FACEBOOK APP-STYLE ICONS */
 .app-footer .support-item.whatsapp i,
-.app-footer .support-item.channel i {
-    color: #25D366 !important;
+.app-footer .support-item.channel i,
+.support-item.whatsapp i,
+.support-item.channel i {
+    color: #ffffff !important;
+    background: #25D366 !important;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(37, 211, 102, 0.22);
 }
 .app-footer .support-item.facebook i,
-.app-footer .support-item.facebook-page i {
-    color: #1877F2 !important;
+.app-footer .support-item.facebook-page i,
+.support-item.facebook i,
+.support-item.facebook-page i {
+    color: #ffffff !important;
+    background: #1877F2 !important;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(24, 119, 242, 0.22);
 }
