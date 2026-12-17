@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<base href="/">
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>TRS Admin - Orders</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css?v=20261217-modern">
+<link rel="stylesheet" href="orders.css?v=20261217-compact-modal">
+
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+>
+
+<link rel="canonical" href="https://trsreseller.xyz/orders/">
+</head>
+
+
+<body>
+<div id="overlay" class="sidebar-overlay"></div>
+<aside class="sidebar" aria-label="Admin navigation">
+<h2>TRS Reseller Admin</h2><ul>
+<li onclick="location.href='admin.html'"><i class="fas fa-house"></i><span>Dashboard</span></li>
+<li onclick="location.href='products.html'"><i class="fas fa-box"></i><span>Products</span></li>
+<li onclick="location.href='categories.html'"><i class="fas fa-layer-group"></i><span>Categories</span></li>
+<li onclick="location.href='banners.html'"><i class="fas fa-images"></i><span>Banners</span></li>
+<li class="active" aria-current="page"><i class="fas fa-cart-shopping"></i><span>Orders</span></li>
+<li onclick="location.href='admin-resellers.html'"><i class="fas fa-users"></i><span>Resellers</span></li>
+<li onclick="location.href='withdrawals.html'"><i class="fas fa-money-bill-transfer"></i><span>Withdrawals</span></li>
+<li onclick="location.href='delivery-payment.html'"><i class="fas fa-truck"></i><span>Delivery & Payment</span></li>
+<li onclick="location.href='settings.html'"><i class="fas fa-gear"></i><span>Settings</span></li>
+<li id="sidebarLogout"><i class="fas fa-right-from-bracket"></i><span>Logout</span></li>
+</ul></aside>
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header class="admin-header">
+
+    <button id="menuBtn" type="button" aria-label="Open admin navigation"><i class="fas fa-bars"></i></button>
+
+    <div>
+
+        <h2>
+            Order Management
+        </h2>
+
+        <p>
+            Manage reseller orders
+        </p>
+
+    </div>
+
+</header>
+
+
+<!-- =========================
+     TOOLBAR
+========================= -->
+
+<section class="orders-toolbar">
+
+
+    <!-- Search -->
+
+    <div class="search-box">
+
+        <i class="fas fa-search"></i>
+
+        <input
+            type="text"
+            id="orderSearch"
+            placeholder="Search customer, phone or Order ID..."
+        >
+
+    </div>
+
+
+    <!-- Status -->
+
+    <div class="filter-box">
+
+        <i class="fas fa-filter"></i>
+
+        <select id="statusFilter">
+
+            <option value="All">
+                All Orders
+            </option>
+
+            <option value="Pending">
+                Pending
+            </option>
+
+            <option value="Processing">
+                Processing
+            </option>
+
+            <option value="Confirmed">
+                Confirmed
+            </option>
+
+            <option value="Shipped">
+                Shipped
+            </option>
+
+            <option value="Delivered">
+                Delivered
+            </option>
+
+            <option value="Cancelled">
+                Cancelled
+            </option>
+
+            <option value="Returned">
+                Returned
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <!-- Refresh -->
+
+    <button
+        id="refreshOrders"
+        class="refresh-btn"
+        title="Refresh Orders"
+    >
+
+        <i class="fas fa-rotate"></i>
+
+    </button>
+
+
+</section>
+
+
+<!-- =========================
+     ORDER SUMMARY
+========================= -->
+
+<section class="order-summary">
+
+
+    <div class="summary-card">
+
+        <div class="summary-icon pending">
+            <i class="fas fa-clock"></i>
+        </div>
+
+        <div>
+
+            <strong id="pendingCount">
+                0
+            </strong>
+
+            <span>
+                Pending
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+        <div class="summary-icon processing">
+            <i class="fas fa-spinner"></i>
+        </div>
+
+        <div>
+
+            <strong id="processingCount">
+                0
+            </strong>
+
+            <span>
+                Processing
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+        <div class="summary-icon delivered">
+            <i class="fas fa-circle-check"></i>
+        </div>
+
+        <div>
+
+            <strong id="deliveredCount">
+                0
+            </strong>
+
+            <span>
+                Delivered
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="summary-card">
+
+        <div class="summary-icon total">
+            <i class="fas fa-cart-shopping"></i>
+        </div>
+
+        <div>
+
+            <strong id="totalOrderCount">
+                0
+            </strong>
+
+            <span>
+                Total Orders
+            </span>
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+<!-- =========================
+     ORDERS
+========================= -->
+
+<main id="orderList">
+
+    <div class="loading-box">
+
+        <i class="fas fa-spinner fa-spin"></i>
+
+        Loading orders...
+
+    </div>
+
+</main>
+
+
+<!-- =========================
+     ORDER DETAILS MODAL
+========================= -->
+
+<div
+    id="orderModal"
+    class="order-modal"
+>
+
+    <div class="order-modal-content">
+
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2>
+                    Order Details
+                </h2>
+
+                <p id="modalOrderInternal">
+                    Order
+                </p>
+
+            </div>
+
+
+            <button
+                id="closeModal"
+                class="close-modal"
+            >
+
+                <i class="fas fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        <div id="orderDetailsContent">
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script type="module" src="orders.js?v=20261217-compact-modal"></script>
+  
+<script>
+const menuBtn=document.getElementById("menuBtn");
+const sidebar=document.querySelector(".sidebar");
+const overlay=document.getElementById("overlay");
+menuBtn?.addEventListener("click",()=>{sidebar.classList.toggle("show");overlay.classList.toggle("show");});
+overlay?.addEventListener("click",()=>{sidebar.classList.remove("show");overlay.classList.remove("show");});
+</script>
+</body>
+
+</html>
