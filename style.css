@@ -3230,7 +3230,7 @@ html.trs-page-ready .bottom-nav .nav-item:nth-child(4){
    MOBILE PRODUCT RATING + SUGGESTED PRICE
 ===================================================== */
 
-@media(max-width:100px){
+@media(max-width:600px){
 
     .product-meta{
         width:auto;
