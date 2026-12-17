@@ -320,11 +320,8 @@ function renderCategories(categories) {
 
     if (!categoryGrid) return;
 
-    if (
-        !Array.isArray(categories) ||
-        categories.length === 0
-    ) {
-        categoryGrid.innerHTML = "";
+    if (!Array.isArray(categories) || categories.length === 0) {
+        categoryGrid.innerHTML = '<p class="homepage-data-message">No categories are available right now.</p>';
         return;
     }
 
@@ -371,11 +368,8 @@ function renderHomepageProducts(
 
     const loggedIn = isResellerLoggedIn();
 
-    if (
-        !Array.isArray(categories) ||
-        categories.length === 0
-    ) {
-        container.innerHTML = "";
+    if (!Array.isArray(categories) || categories.length === 0) {
+        container.innerHTML = '<p class="homepage-data-message">Products will appear here when categories are available.</p>';
         return;
     }
 
@@ -958,10 +952,21 @@ async function refreshHomepage() {
 
 }
     } catch (error) {
-        console.error(
-            "Homepage Firebase refresh failed:",
-            error
-        );
+        console.error("Homepage Firebase refresh failed:", error);
+
+        if (!currentCategories.length) {
+            const categoryGrid = document.getElementById("categoryGrid");
+            if (categoryGrid) {
+                categoryGrid.innerHTML = '<p class="homepage-data-message">Categories could not be loaded. Please refresh the page.</p>';
+            }
+        }
+
+        if (!currentProducts.length) {
+            const productsContainer = document.getElementById("homepageProducts");
+            if (productsContainer) {
+                productsContainer.innerHTML = '<p class="homepage-data-message">Products could not be loaded. Please refresh the page.</p>';
+            }
+        }
     }
 }
 
