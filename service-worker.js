@@ -4,12 +4,10 @@
 // AUTO UPDATE + CACHE FALLBACK
 // =====================================================
 
-const CACHE_NAME = "trs-reseller-v25";
+const CACHE_NAME = "trs-reseller-v26";
 
 const APP_SHELL = [
     "./",
-    "./home/",
-    "./home/index.html",
     "./index.html",
     "./style.css",
     "./manifest.json",
@@ -126,8 +124,7 @@ self.addEventListener("fetch", event => {
             })
             .catch(() => {
 
-                return caches.match("./home/")
-                    .then(homeResponse => homeResponse || caches.match("./home/index.html"))
+                return caches.match("./")
                     .then(homeResponse => homeResponse || caches.match("./index.html"));
 
             })
