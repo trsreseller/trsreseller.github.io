@@ -11,13 +11,14 @@ const APP_SHELL = [
     "./index.html",
     "./style.css",
     "./manifest.json",
-    "./favicon.png",\n    "./404.html"
+    "./favicon.png",
+    "./404.html"
 ];
 
 
 // =====================================================
 // INSTALL
-// ================================================1s=====
+// =====================================================
 
 self.addEventListener("install", event => {
 
