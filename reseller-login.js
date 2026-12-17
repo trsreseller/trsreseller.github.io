@@ -42,7 +42,7 @@ auth.onAuthStateChanged((user)=>{
 
 if(user){
 
-window.location.href = "resellers.html";
+window.location.href = "/resellers/";
 
 }
 
@@ -162,7 +162,7 @@ TRSPopup.success(
 
 setTimeout(() => {
 
-  window.location.href="resellers.html";
+  window.location.href="/resellers/";
 
 }, 1200);
 
