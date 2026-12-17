@@ -1,10 +1,13 @@
 import { db } from "./firebase.js";
+import { requireAdminAccess } from "./admin-guard.js";
 
 import {
   doc,
   getDoc,
   setDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+await requireAdminAccess();
 
 console.log("✅ Settings Loaded");
 
