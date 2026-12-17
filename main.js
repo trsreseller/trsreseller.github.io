@@ -74,9 +74,11 @@ function getGlobalHeaderHTML() {
             <a href="/" class="header-logo">
                 <img
                     id="websiteLogo"
-                    src=""
                     alt="TRS Reseller"
+                    decoding="async"
+                    fetchpriority="high"
                     style="display:none;">
+                <span class="header-logo-fallback" id="headerLogoFallback">TRS Reseller</span>
             </a>
 
             <div class="header-right">
@@ -914,97 +916,121 @@ if (aboutPopup) {
 // MASTER WEBSITE LOGO
 // =====================================================
 
-const WEBSITE_LOGO_CACHE_KEY =
-    "trs_website_logo_master_v1";
+const WEBSITE_LOGO_CACHE_KEY = "trs_website_logo_master_v1";
+const FOOTER_LOGO_CACHE_KEY = "trs_website_footer_logo_master_v1";
 
-function getCachedWebsiteLogo() {
+function isSafeLogoSource(value) {
+    if (typeof value !== "string") return false;
+    const source = value.trim();
+    return /^https?:\/\//i.test(source) ||
+        /^data:image\/(png|jpeg|webp);base64,/i.test(source);
+}
+
+function getCachedLogo(key) {
     try {
-        return localStorage.getItem(
-            WEBSITE_LOGO_CACHE_KEY
-        );
+        const value = localStorage.getItem(key);
+        return isSafeLogoSource(value) ? value : null;
     } catch {
         return null;
     }
 }
 
-function saveCachedWebsiteLogo(url) {
-    if (!url) return;
-
+function saveCachedLogo(key, value) {
     try {
-        localStorage.setItem(
-            WEBSITE_LOGO_CACHE_KEY,
-            url
-        );
-    } catch {
-        // Ignore cache errors.
+        if (isSafeLogoSource(value)) {
+            localStorage.setItem(key, value.trim());
+        } else {
+            localStorage.removeItem(key);
+        }
+    } catch (error) {
+        console.warn("Website logo cache unavailable:", error);
     }
 }
 
-function applyWebsiteLogo(url) {
-    if (!url) return;
+function applyLogoToElements(imageId, fallbackId, source) {
+    const image = document.getElementById(imageId);
+    const fallback = document.getElementById(fallbackId);
+    if (!image) return;
 
-    const headerLogo = document.getElementById(
-        "websiteLogo"
-    );
+    const showFallback = () => {
+        image.style.display = "none";
+        image.removeAttribute("src");
+        if (fallback) fallback.style.display = "inline-flex";
+    };
 
-    const footerLogo = document.getElementById(
-        "footerWebsiteLogo"
-    );
-
-    const headerText = document.getElementById(
-        "headerText"
-    );
-
-    const footerText = document.getElementById(
-        "footerText"
-    );
-
-    if (headerLogo) {
-        headerLogo.src = url;
-        headerLogo.style.display = "block";
-
-        if (headerText) {
-            headerText.style.display = "none";
-        }
+    if (!isSafeLogoSource(source)) {
+        showFallback();
+        return;
     }
 
-    if (footerLogo) {
-        footerLogo.src = url;
-        footerLogo.style.display = "block";
+    image.onload = () => {
+        image.style.display = "block";
+        if (fallback) fallback.style.display = "none";
+    };
 
-        if (footerText) {
-            footerText.style.display = "none";
+    image.onerror = () => {
+        showFallback();
+        if (imageId === "websiteLogo") {
+            try {
+                localStorage.removeItem(WEBSITE_LOGO_CACHE_KEY);
+            } catch {}
+        } else {
+            try {
+                localStorage.removeItem(FOOTER_LOGO_CACHE_KEY);
+            } catch {}
         }
-    }
+        console.warn("Website logo could not be loaded:", imageId);
+    };
+
+    image.alt = imageId === "websiteLogo" ? "TRS Reseller" : "TRS Reseller";
+    image.src = source.trim();
+}
+
+function applyWebsiteLogos(headerLogo, footerLogo) {
+    applyLogoToElements("websiteLogo", "headerLogoFallback", headerLogo);
+    applyLogoToElements("footerWebsiteLogo", "footerLogoFallback", footerLogo);
 }
 
 function loadWebsiteLogo() {
-    const cachedLogo = getCachedWebsiteLogo();
+    const cachedHeader = getCachedLogo(WEBSITE_LOGO_CACHE_KEY);
+    const cachedFooter = getCachedLogo(FOOTER_LOGO_CACHE_KEY);
 
-    if (cachedLogo) {
-        applyWebsiteLogo(cachedLogo);
+    if (cachedHeader || cachedFooter) {
+        applyWebsiteLogos(cachedHeader, cachedFooter);
     }
 
     getDoc(doc(db, "settings", "website"))
         .then(snapshot => {
-            if (!snapshot.exists()) return;
+            const data = snapshot.exists() ? snapshot.data() : {};
+            const headerLogo = isSafeLogoSource(data.logo) ? data.logo.trim() : "";
+            const footerLogo = isSafeLogoSource(data.footerLogo) ? data.footerLogo.trim() : "";
 
-            const logo = snapshot.data().logo || "";
+            saveCachedLogo(WEBSITE_LOGO_CACHE_KEY, headerLogo);
+            saveCachedLogo(FOOTER_LOGO_CACHE_KEY, footerLogo);
+            applyWebsiteLogos(headerLogo, footerLogo);
 
-            if (!logo) return;
-
-            saveCachedWebsiteLogo(logo);
-            applyWebsiteLogo(logo);
-
-            console.log("Global Website Logo Loaded");
+            console.log("Global Website Logos Synced");
         })
         .catch(error => {
-            console.error(
-                "Global Website Logo Error:",
-                error
-            );
+            console.error("Global Website Logo Error:", error);
         });
 }
+
+window.addEventListener("trs:website-logo-updated", event => {
+    const detail = event.detail || {};
+    saveCachedLogo(WEBSITE_LOGO_CACHE_KEY, detail.logo || "");
+    saveCachedLogo(FOOTER_LOGO_CACHE_KEY, detail.footerLogo || "");
+    applyWebsiteLogos(detail.logo || "", detail.footerLogo || "");
+});
+
+window.addEventListener("storage", event => {
+    if (event.key === WEBSITE_LOGO_CACHE_KEY || event.key === FOOTER_LOGO_CACHE_KEY) {
+        applyWebsiteLogos(
+            getCachedLogo(WEBSITE_LOGO_CACHE_KEY),
+            getCachedLogo(FOOTER_LOGO_CACHE_KEY)
+        );
+    }
+});
 
 loadWebsiteLogo();
 
