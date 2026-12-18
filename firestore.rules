@@ -185,6 +185,26 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Admin-created notices: only global notices or notices addressed to this reseller are readable.
+    match /notifications/{notificationId} {
+      allow read: if isAdmin()
+        || (signedIn() && (
+          resource.data.audience == "all"
+          || request.auth.uid in resource.data.recipientUids
+        ));
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Each reseller can manage only their own notification read-state.
+    match /notificationReads/{uid} {
+      allow read: if isAdmin() || isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(["readIds", "updatedAt"])
+        && request.resource.data.readIds is list
+        && request.resource.data.readIds.size() <= 5000;
+      allow delete: if isAdmin() || isOwner(uid);
+    }
+
     // All collections not explicitly opened above are Admin-only.
     match /{document=**} {
       allow read, write: if isAdmin();
