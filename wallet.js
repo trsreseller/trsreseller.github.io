@@ -4,6 +4,7 @@
 // =====================================================
 
 import { auth, db } from "./firebase.js";
+import { sendResellerNotification } from "./notification-service.js";
 
 import {
     onAuthStateChanged,
@@ -1249,7 +1250,7 @@ if (withdrawForm) {
                  * Withdrawal requests do not change wallet balances.
                  * The balance is deducted only when Admin approves the request.
                  */
-                await addDoc(collection(db, "withdrawals"), {
+                const withdrawalRef = await addDoc(collection(db, "withdrawals"), {
                     uid: currentUser.uid,
                     amount,
                     method,
@@ -1263,6 +1264,15 @@ if (withdrawForm) {
                     requestedAt: Timestamp.now(),
                     approvedAt: null,
                     cancelledAt: null
+                });
+
+                await sendResellerNotification({
+                    uid: currentUser.uid,
+                    title: "Withdrawal আবেদন জমা হয়েছে",
+                    message: "আপনার ৳" + formatMoney(amount) + " Withdrawal আবেদন সফলভাবে জমা হয়েছে। এটি বর্তমানে Pending অবস্থায় রয়েছে। Admin পর্যালোচনা শেষে Status জানানো হবে।",
+                    type: "withdrawal_requested",
+                    relatedId: withdrawalRef.id,
+                    amount
                 });
 
                 /*
