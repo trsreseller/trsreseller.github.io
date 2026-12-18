@@ -4,6 +4,7 @@
 // =========================================
 
 import { db, auth } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 import { collection, doc, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
     onAuthStateChanged,
@@ -1572,6 +1573,13 @@ async function updateResellerBalance(
             }
         );
 
+        await logAdminActivity({
+            category: "wallet",
+            action: "adjusted",
+            description: "Admin adjusted wallet balance for " + (reseller.fullName || reseller.name || id) + " to ৳" + newBalance,
+            relatedId: id,
+            amount: newBalance
+        });
 
         // ---------------------------------
         // UPDATE MEMORY
@@ -1725,6 +1733,12 @@ async function updateResellerStatus(
             }
         );
 
+        await logAdminActivity({
+            category: "reseller",
+            action: "status_changed",
+            description: "Reseller " + (reseller.fullName || reseller.name || id) + " status changed: " + oldStatus + " → " + newStatus,
+            relatedId: id
+        });
 
         // ---------------------------------
         // UPDATE MEMORY
