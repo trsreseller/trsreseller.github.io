@@ -5,6 +5,7 @@
 
 import { auth, db } from "./firebase.js";
 import { sendResellerNotification } from "./notification-service.js";
+import { logAdminActivity } from "./admin-activity.js";
 
 import {
     onAuthStateChanged,
@@ -1264,6 +1265,14 @@ if (withdrawForm) {
                     requestedAt: Timestamp.now(),
                     approvedAt: null,
                     cancelledAt: null
+                });
+
+                await logAdminActivity({
+                    category: "withdrawal",
+                    action: "requested",
+                    description: "New withdrawal request submitted: ৳" + formatMoney(amount) + " (Request " + withdrawalRef.id + ")",
+                    relatedId: withdrawalRef.id,
+                    amount
                 });
 
                 await sendResellerNotification({
