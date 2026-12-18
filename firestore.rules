@@ -42,6 +42,11 @@ service cloud.firestore {
         && request.resource.data.status == "Pending"
         && request.resource.data.wallet == 0
         && request.resource.data.balance == 0
+        && (!("referralCode" in request.resource.data)
+          || (
+            request.resource.data.referralCode is string
+            && request.resource.data.referralCode.size() <= 40
+          ))
         && request.resource.data.keys().hasOnly([
           "uid",
           "fullName",
@@ -49,6 +54,7 @@ service cloud.firestore {
           "shopName",
           "facebookPage",
           "website",
+          "referralCode",
           "address",
           "phone",
           "email",
