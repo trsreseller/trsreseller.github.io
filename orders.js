@@ -9,6 +9,7 @@ import {
     auth
 } from "./firebase.js";
 import { sendResellerNotification } from "./notification-service.js";
+import { logAdminActivity } from "./admin-activity.js";
 
 import {
     collection,
@@ -2343,6 +2344,12 @@ async function changeStatus(
                     amount: reversedProfit
                 });
             }
+            await logAdminActivity({
+                category: "order",
+                action: "status_changed",
+                description: "Order #" + (order.orderId || id) + " status changed: " + oldStatus + " → " + newStatus + " (wallet profit reversed)",
+                relatedId: id
+            });
             const localOrder = allOrders.find(item => item.internalId === id);
             if (localOrder) {
                 localOrder.status = newStatus;
@@ -2376,6 +2383,13 @@ async function changeStatus(
                     newStatus
             }
         );
+
+        await logAdminActivity({
+            category: "order",
+            action: "status_changed",
+            description: "Order #" + (order.orderId || id) + " status changed: " + oldStatus + " → " + newStatus,
+            relatedId: id
+        });
 
         await sendResellerNotification({
             uid: getResellerUID(order),
@@ -3080,6 +3094,14 @@ async function deliverOrderAndAddProfit(
         }
 
 
+        await logAdminActivity({
+            category: "order",
+            action: "delivered",
+            description: "Order #" + (localOrder?.orderId || orderId) + " marked Delivered; wallet profit ৳" + formatMoney(deliveredProfit) + " credited.",
+            relatedId: orderId,
+            amount: deliveredProfit
+        });
+
         await sendResellerNotification({
             uid: resellerUID,
             title: "আপনার অর্ডার Delivered হয়েছে",
@@ -3240,6 +3262,13 @@ async function deleteOrder(
             )
         );
 
+
+        await logAdminActivity({
+            category: "order",
+            action: "deleted",
+            description: "Order deleted: #" + (order.orderId || id),
+            relatedId: id
+        });
 
         allOrders =
             allOrders.filter(
