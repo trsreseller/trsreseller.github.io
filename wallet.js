@@ -1245,217 +1245,26 @@ if (withdrawForm) {
                 `;
 
 
-                const resellerRef =
-                    doc(
-                        db,
-                        "resellers",
-                        currentUser.uid
-                    );
-
-
-                const walletRef =
-                    doc(
-                        db,
-                        "wallets",
-                        currentUser.uid
-                    );
-
-
                 /*
-                 * IMPORTANT SECURITY:
-                 *
-                 * Cache is NOT trusted here.
-                 *
-                 * Firestore transaction reads
-                 * the latest reseller balance.
+                 * Withdrawal requests do not change wallet balances.
+                 * The balance is deducted only when Admin approves the request.
                  */
-
-                await runTransaction(
-                    db,
-                    async transaction => {
-
-                        const resellerSnapshot =
-                            await transaction.get(
-                                resellerRef
-                            );
-
-
-                        const walletSnapshot =
-                            await transaction.get(
-                                walletRef
-                            );
-
-
-                        if (
-                            !resellerSnapshot.exists()
-                        ) {
-
-                            throw new Error(
-                                "RESELLER_NOT_FOUND"
-                            );
-
-                        }
-
-
-                        const resellerData =
-                            resellerSnapshot.data();
-
-
-                        let currentBalance = 0;
-
-
-                        const rawCurrentBalance =
-                            resellerData.wallet ??
-                            resellerData.balance ??
-                            walletSnapshot.data()?.balance ??
-                            0;
-
-                        currentBalance =
-                            Number(rawCurrentBalance);
-
-                        if (
-                            !Number.isFinite(currentBalance) ||
-                            currentBalance < 0
-                        ) {
-                            throw new Error("INVALID_BALANCE");
-                        }
-
-
-                        /*
-                         * AUTHORITATIVE BALANCE CHECK
-                         */
-
-                        if (
-                            amount >
-                            currentBalance
-                        ) {
-
-                            throw new Error(
-                                "INSUFFICIENT_BALANCE"
-                            );
-
-                        }
-
-
-                        /*
-                         * Deduct from reseller
-                         */
-
-                        const newBalance =
-                            Math.round((currentBalance - amount) * 100) / 100;
-
-                        transaction.update(
-                            resellerRef,
-                            {
-                                wallet: newBalance,
-                                balance: newBalance,
-                                updatedAt: Timestamp.now()
-                            }
-                        );
-
-
-                        /*
-                         * Synchronize wallet
-                         */
-
-                        const oldWallet =
-                            walletSnapshot.exists()
-                                ? walletSnapshot.data()
-                                : {};
-
-
-                        transaction.set(
-                            walletRef,
-                            {
-
-                                balance:
-                                    currentBalance -
-                                    amount,
-
-                                totalEarnings:
-                                    Number(
-                                        oldWallet.totalEarnings ??
-                                        resellerData.totalEarnings ??
-                                        resellerData.totalProfit ??
-                                        0
-                                    ) || 0,
-
-                                totalWithdrawn:
-                                    Number(
-                                        oldWallet.totalWithdrawn ??
-                                        resellerData.totalWithdrawn ??
-                                        0
-                                    ),
-
-                                updatedAt:
-                                    Timestamp.now()
-
-                            },
-                            {
-                                merge: true
-                            }
-                        );
-
-
-                        /*
-                         * Create withdrawal request
-                         */
-
-                        const requestRef =
-                            doc(
-                                collection(
-                                    db,
-                                    "withdrawals"
-                                )
-                            );
-
-
-                        transaction.set(
-                            requestRef,
-                            {
-
-                                uid:
-                                    currentUser.uid,
-
-                                amount:
-                                    amount,
-
-                                method:
-                                    method,
-
-                                accountNumber:
-                                    number,
-
-                                note:
-                                    note,
-
-                                status:
-                                    "Pending",
-
-                                totalWithdrawnOnRequest:
-                                    false,
-
-                                transactionId:
-                                    "",
-
-                                adminNote:
-                                    "",
-
-                                requestedAt:
-                                    Timestamp.now(),
-
-                                approvedAt:
-                                    null,
-
-                                cancelledAt:
-                                    null
-
-                            }
-                        );
-
-                    }
-                );
-
+                const requestRef = doc(collection(db, "withdrawals"));
+                await addDoc(collection(db, "withdrawals"), {
+                    uid: currentUser.uid,
+                    amount,
+                    method,
+                    accountNumber: number,
+                    note,
+                    status: "Pending",
+                    totalWithdrawnOnRequest: false,
+                    balanceDeductedOnRequest: false,
+                    transactionId: "",
+                    adminNote: "",
+                    requestedAt: Timestamp.now(),
+                    approvedAt: null,
+                    cancelledAt: null
+                });
 
                 /*
                  * Clear old cache immediately.
