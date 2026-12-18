@@ -34,6 +34,9 @@ const facebookPage =
 const website =
     document.getElementById("website");
 
+const referralCode =
+    document.getElementById("referralCode");
+
 const address =
     document.getElementById("address");
 
@@ -368,6 +371,9 @@ async function registerReseller() {
         website?.value.trim() ||
         "";
 
+    const referral =
+        String(referralCode?.value || "").trim().toUpperCase();
+
     const userAddress =
         address?.value.trim() ||
         "";
@@ -458,6 +464,20 @@ async function registerReseller() {
         );
 
         facebookPage?.focus();
+
+        return;
+
+    }
+
+
+    if (referral.length > 40) {
+
+        popupError(
+            "Referral Code সর্বোচ্চ 40 characters হতে পারবে।",
+            "Invalid Referral Code"
+        );
+
+        referralCode?.focus();
 
         return;
 
@@ -715,6 +735,9 @@ async function registerReseller() {
             website:
                 site,
 
+            referralCode:
+                referral,
+
             address:
                 userAddress,
 
@@ -801,6 +824,9 @@ async function registerReseller() {
 
                 website:
                     site,
+
+                referralCode:
+                    referral || "Not Provided",
 
                 address:
                     userAddress,
@@ -1129,6 +1155,7 @@ const formInputs = [
     shopName,
     facebookPage,
     website,
+    referralCode,
     address,
     phone,
     email,
