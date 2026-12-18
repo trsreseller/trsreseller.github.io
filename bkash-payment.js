@@ -1,9 +1,10 @@
 import { db, auth } from "./firebase.js";
+import { sendResellerNotification } from "./notification-service.js";
 import { logAdminActivity } from "./admin-activity.js";
 
 import {
     collection,
-    addDoc,
+    setDoc,
     doc,
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
@@ -294,6 +295,11 @@ if (verifyBtn) {
 
             }
 
+            if (transactionId.length > 100) {
+                alert("Transaction ID সর্বোচ্চ ১০০ অক্ষরের হতে পারবে।");
+                return;
+            }
+
             if (amount <= 0) {
 
                 alert(
@@ -504,14 +510,11 @@ if (verifyBtn) {
                 };
 
 
-                const orderRef =
-                    await addDoc(
-                        collection(
-                            db,
-                            "orders"
-                        ),
-                        orderData
-                    );
+                // Use a deterministic document ID to prevent the same reseller
+                // from submitting the same provider transaction ID more than once.
+                const orderId = "prepaid_" + user.uid + "_" + "bkash" + "_" + encodeURIComponent(transactionId);
+                const orderRef = doc(db, "orders", orderId);
+                await setDoc(orderRef, orderData);
 
 
                 await logAdminActivity({
@@ -519,6 +522,15 @@ if (verifyBtn) {
                     action: "created",
                     description: "New bKash order submitted: #" + orderRef.id,
                     relatedId: orderRef.id
+                });
+
+                await sendResellerNotification({
+                    uid: user.uid,
+                    title: "আপনার bKash অর্ডার জমা হয়েছে",
+                    message: "আপনার bKash পেমেন্টের Transaction ID গ্রহণ করা হয়েছে। অর্ডারটি Pending Verification অবস্থায় আছে। Admin পেমেন্ট যাচাই করে Confirm করলে আপনাকে জানানো হবে। Order ID: " + orderRef.id,
+                    type: "order_placed",
+                    relatedId: orderRef.id,
+                    amount
                 });
 
                 console.log(
