@@ -207,7 +207,7 @@ function denyAccess() {
     .finally(() => {
 
       window.location.replace(
-        "/private-admin-access-8x4m2q/"
+        "/404.html"
       );
 
     });
@@ -2374,7 +2374,7 @@ if (logoutBtn) {
           false;
 
         window.location.replace(
-          "/private-admin-access-8x4m2q/"
+          "/404.html"
         );
 
       }
@@ -2811,7 +2811,7 @@ onAuthStateChanged(
 
 
       window.location.replace(
-        "/private-admin-access-8x4m2q/"
+        "/404.html"
       );
 
 
