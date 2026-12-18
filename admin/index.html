@@ -230,10 +230,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 
 <h3>Recent Activity</h3>
 
-<div class="recent-card">
-
-No Recent Activity Found
-
+<div class="recent-card" id="recentActivityList" aria-live="polite">
+  <div class="activity-empty">Activity লোড হচ্ছে...</div>
 </div>
 
 </div>
@@ -252,7 +250,7 @@ No Recent Activity Found
 
 </div>
 
-<script type="module" src="admin.js?v=20261217-admin-guard"></script>
+<script type="module" src="admin.js?v=20261219-activity"></script>
 
 <script>
 const menuBtn = document.getElementById("menuBtn");
