@@ -375,301 +375,101 @@ async function loadCollection(
 // DASHBOARD DATA
 // =====================================================
 
-async function getDashboardData(
-  forceRefresh = false
-) {
+async function getDashboardData(forceRefresh = true) {
+  if (!requireAdmin()) return null;
 
-  if (!requireAdmin()) {
-    return null;
-  }
-
-
-  // ---------------------------------------------------
-  // Dashboard cache
-  // ---------------------------------------------------
-
-  if (!forceRefresh) {
-
-    if (memoryCache.dashboard) {
-
-      return memoryCache.dashboard;
-
-    }
-
-
-    const cached =
-      readCache(
-        "dashboard",
-        CACHE_TIME.dashboard
-      );
-
-
-    if (cached) {
-
-      memoryCache.dashboard =
-        cached;
-
-      return cached;
-
-    }
-
-  }
-
-
-  // ---------------------------------------------------
-  // IMPORTANT:
-  // PRODUCTS + ORDERS + RESELLERS
-  // LOAD IN PARALLEL
-  // ---------------------------------------------------
-
-  // Load each collection independently. One failed collection
-  // must not prevent the other dashboard counts from appearing.
-  const collectionJobs = [
-    ["products", CACHE_TIME.products],
-    ["orders", CACHE_TIME.dashboard],
-    ["resellers", CACHE_TIME.resellers]
-  ];
-
-  const settled = await Promise.all(collectionJobs.map(async ([name, duration]) => {
+  // Always request current Firestore data. Do not reuse old zero-count cache.
+  const names = ["products", "orders", "resellers"];
+  const settled = await Promise.all(names.map(async name => {
     try {
-      const result = await Promise.race([
-        loadCollection(name, name, duration, forceRefresh),
+      const snapshot = await Promise.race([
+        getDocs(collection(db, name)),
         new Promise((_, reject) => setTimeout(
-          () => reject(new Error(name + " collection request timed out after 15 seconds")),
-          15000
+          () => reject(new Error(name + " request timed out after 20 seconds")),
+          20000
         ))
       ]);
-      return { name, data: result, error: null };
+      const data = snapshot.docs.map(item => ({ id: item.id, ...(item.data() || {}) }));
+      memoryCache[name] = data;
+      writeCache(name, data);
+      return { name, data, error: null };
     } catch (error) {
-      console.error("Dashboard collection failed:", name, error);
-      loadingLocks[name] = null;
-      const cached = memoryCache[name] || readCache(name, 24 * 60 * 60 * 1000);
-      return { name, data: Array.isArray(cached) ? cached : [], error };
+      console.error("Dashboard Firestore read failed:", name, error);
+      return { name, data: null, error };
     }
   }));
 
-  const collectionData = Object.fromEntries(
-    settled.map(item => [item.name, item.data])
-  );
-  const products = collectionData.products;
-  const orders = collectionData.orders;
-  const resellers = collectionData.resellers;
-  const failedCollections = settled.filter(item => item.error).map(item => item.name);
-
-
+  const byName = Object.fromEntries(settled.map(item => [item.name, item]));
+  const orders = byName.orders.data || [];
   let totalRevenue = 0;
-
-
-  for (
-    const order
-    of orders
-  ) {
-
-    const status =
-      String(
-        order.status ||
-        "Pending"
-      );
-
-
-    if (
-      status.toLowerCase() ===
-      "delivered"
-    ) {
-
-      const amount =
-        Number(
-          order.customerTotal ??
-          order.totalAmount ??
-          order.total ??
-          order.productTotal ??
-          0
-        );
-
-
-      if (
-        Number.isFinite(
-          amount
-        )
-      ) {
-
-        totalRevenue +=
-          amount;
-
-      }
-
-    }
-
+  for (const order of orders) {
+    if (String(order.status || "").toLowerCase() !== "delivered") continue;
+    const amount = Number(order.customerTotal ?? order.totalAmount ?? order.total ?? order.productTotal ?? 0);
+    if (Number.isFinite(amount)) totalRevenue += amount;
   }
 
-
-  const result = {
-
-    totalProducts:
-      products.length,
-
-    totalOrders:
-      orders.length,
-
-    totalResellers:
-      resellers.length,
-
-    totalRevenue,
-    failedCollections
-
+  return {
+    totalProducts: byName.products.data ? byName.products.data.length : null,
+    totalOrders: byName.orders.data ? byName.orders.data.length : null,
+    totalResellers: byName.resellers.data ? byName.resellers.data.length : null,
+    totalRevenue: byName.orders.data ? totalRevenue : null,
+    failedCollections: settled.filter(item => item.error).map(item => item.name)
   };
-
-
-  memoryCache.dashboard =
-    result;
-
-
-  writeCache(
-    "dashboard",
-    result
-  );
-
-
-  return result;
 }
-
 
 // =====================================================
 // RENDER DASHBOARD
 // =====================================================
 
-function renderDashboard(
-  data
-) {
+function renderDashboard(data) {
+  if (!data) return;
 
-  if (!data) {
-    return;
+  const productsElement = document.getElementById("totalProducts");
+  const ordersElement = document.getElementById("totalOrders");
+  const resellersElement = document.getElementById("totalResellers");
+  const revenueElement = document.getElementById("totalRevenue");
+  const statusElement = document.getElementById("dashboardDataStatus");
+
+  if (productsElement) productsElement.innerText = data.totalProducts === null ? "—" : formatMoney(data.totalProducts);
+  if (ordersElement) ordersElement.innerText = data.totalOrders === null ? "—" : formatMoney(data.totalOrders);
+  if (resellersElement) resellersElement.innerText = data.totalResellers === null ? "—" : formatMoney(data.totalResellers);
+  if (revenueElement) revenueElement.innerText = data.totalRevenue === null ? "—" : "৳" + formatMoney(data.totalRevenue);
+
+  if (statusElement) {
+    if (data.failedCollections?.length) {
+      statusElement.textContent = "Firestore থেকে কিছু তথ্য আনা যায়নি: " + data.failedCollections.join(", ") + "। Firebase Rules, Admin account এবং internet connection পরীক্ষা করুন।";
+      statusElement.style.display = "block";
+    } else {
+      statusElement.textContent = "সর্বশেষ Firestore তথ্য দেখানো হচ্ছে।";
+      statusElement.style.display = "block";
+    }
   }
-
-
-  const productsElement =
-    document.getElementById(
-      "totalProducts"
-    );
-
-  const ordersElement =
-    document.getElementById(
-      "totalOrders"
-    );
-
-  const resellersElement =
-    document.getElementById(
-      "totalResellers"
-    );
-
-  const revenueElement =
-    document.getElementById(
-      "totalRevenue"
-    );
-
-
-  if (productsElement) {
-
-    productsElement.innerText =
-      data.totalProducts;
-
-  }
-
-
-  if (ordersElement) {
-
-    ordersElement.innerText =
-      data.totalOrders;
-
-  }
-
-
-  if (resellersElement) {
-
-    resellersElement.innerText =
-      data.totalResellers;
-
-  }
-
-
-  if (revenueElement) {
-
-    revenueElement.innerText =
-      "৳" +
-      formatMoney(
-        data.totalRevenue
-      );
-
-  }
-
-
-  // Small number animation
-  animateNumber(
-    productsElement,
-    data.totalProducts
-  );
-
-  animateNumber(
-    ordersElement,
-    data.totalOrders
-  );
-
-  animateNumber(
-    resellersElement,
-    data.totalResellers
-  );
-
 }
-
 
 // =====================================================
 // DASHBOARD
 // =====================================================
 
-async function loadDashboard(
-  forceRefresh = false
-) {
-
-  if (!requireAdmin()) {
-    return;
+async function loadDashboard(forceRefresh = true) {
+  if (!requireAdmin()) return;
+  const statusElement = document.getElementById("dashboardDataStatus");
+  if (statusElement) {
+    statusElement.textContent = "Firestore থেকে Dashboard তথ্য আনা হচ্ছে...";
+    statusElement.style.display = "block";
   }
-
-
   try {
-
-    const data =
-      await getDashboardData(
-        forceRefresh
-      );
-
-
-    renderDashboard(
-      data
-    );
-
-    if (data?.failedCollections?.length) {
-      console.warn("Some dashboard counts may be incomplete:", data.failedCollections);
-    }
-
-    console.log(
-      "Dashboard Loaded:",
-      data
-    );
-
-
+    const data = await getDashboardData(true);
+    renderDashboard(data);
+    console.log("Dashboard fresh Firestore result:", data);
     return data;
-
   } catch (error) {
-
-    console.error(
-      "Dashboard Load Error:",
-      error
-    );
-
+    console.error("Dashboard Load Error:", error);
+    if (statusElement) {
+      statusElement.textContent = "Dashboard তথ্য লোড হয়নি: " + (error?.message || "Unknown error");
+      statusElement.style.display = "block";
+    }
   }
-
 }
-
 
 // =====================================================
 // MONEY FORMAT
@@ -2941,9 +2741,7 @@ onAuthStateChanged(
     // 2. FAST DASHBOARD
     // -------------------------------------------------
 
-    loadDashboard(
-      !cachedDashboard
-    )
+    loadDashboard(true)
       .catch(
         error =>
           console.error(
@@ -3024,20 +2822,34 @@ onAuthStateChanged(
 
 async function loadRecentActivity() {
   const container = document.getElementById("recentActivityList");
-  if (!container) return;
+  if (!container || !adminAuthorized) return;
 
-  container.innerHTML = '<div class="activity-empty">Activity লোড হচ্ছে...</div>';
+  container.innerHTML = '<div class="activity-empty">Firestore থেকে Activity আনা হচ্ছে...</div>';
 
   try {
-    const items = await Promise.race([
-      getRecentAdminActivities(20),
+    // Avoid orderBy(createdAt): legacy records without createdAt would be omitted.
+    const snapshot = await Promise.race([
+      getDocs(collection(db, "activityLogs")),
       new Promise((_, reject) => setTimeout(
-        () => reject(new Error("Recent Activity request timed out after 15 seconds")),
-        15000
+        () => reject(new Error("Activity request timed out after 20 seconds")),
+        20000
       ))
     ]);
+
+    const items = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...(docSnap.data() || {}) }));
+    const timestamp = value => {
+      if (value && typeof value.toDate === "function") return value.toDate().getTime();
+      if (value && typeof value.seconds === "number") return value.seconds * 1000;
+      if (value) {
+        const parsed = new Date(value).getTime();
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+      return 0;
+    };
+    items.sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt));
+
     if (!items.length) {
-      container.innerHTML = '<div class="activity-empty">এখনো কোনো Activity পাওয়া যায়নি। নতুন কাজ হলে এখানে দেখা যাবে।</div>';
+      container.innerHTML = '<div class="activity-empty">ActivityLogs collection-এ এখনো কোনো record নেই। নতুন Order, Product, Reseller বা Wallet action হওয়ার পর এখানে Activity দেখা যাবে।</div>';
       return;
     }
 
@@ -3053,7 +2865,7 @@ async function loadRecentActivity() {
       system: "fa-clock"
     };
 
-    container.innerHTML = items.map(item => {
+    container.innerHTML = items.slice(0, 20).map(item => {
       const icon = icons[item.category] || "fa-clock";
       return `<article class="activity-item">
         <span class="activity-icon"><i class="fas ${icon}"></i></span>
@@ -3064,8 +2876,8 @@ async function loadRecentActivity() {
       </article>`;
     }).join("");
   } catch (error) {
-    console.error("Recent Activity Load Error:", error);
-    container.innerHTML = '<div class="activity-empty">Activity লোড করা যায়নি। Internet connection ও Firebase Firestore Rules পরীক্ষা করুন। পেজ Reload করে আবার চেষ্টা করুন।</div>';
+    console.error("Recent Activity Firestore read failed:", error);
+    container.innerHTML = '<div class="activity-empty">Activity লোড করা যায়নি: ' + escapeHTML(error?.code || error?.message || "Firestore error") + '। Firebase Console-এর Rules এবং Admin account পরীক্ষা করুন।</div>';
   }
 }
 
