@@ -85,6 +85,10 @@ function getGlobalHeaderHTML() {
             </a>
 
             <div class="header-right">
+                <div id="notificationArea">
+                    <button id="notificationBell" type="button" aria-label="Notifications" hidden><i class="fas fa-bell"></i><span id="notificationCount" hidden></span></button>
+                    <div id="notificationPopup" hidden><div class="trs-popup-heading">Notifications</div><div id="notificationPreviewList"></div><a class="trs-see-all" href="/notifications/">See All Notifications</a></div>
+                </div>
                 <button
                     class="login"
                     id="loginBtn"
@@ -1151,3 +1155,4 @@ window.addEventListener("storage", event => {
 loadWebsiteLogo();
 
 console.log("TRS Global Master Controller Ready");
+import("./notification-header.js?v=1").catch(error => console.error("Notification header module failed:", error));
