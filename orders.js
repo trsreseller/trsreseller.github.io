@@ -8,6 +8,7 @@ import {
     db,
     auth
 } from "./firebase.js";
+import { sendResellerNotification } from "./notification-service.js";
 
 import {
     collection,
@@ -2323,6 +2324,25 @@ async function changeStatus(
 
         try {
             await reverseOrderProfitAndUpdateStatus(id, newStatus);
+            const resellerUID = getResellerUID(order);
+            await sendResellerNotification({
+                uid: resellerUID,
+                title: "আপনার অর্ডারের Status পরিবর্তন হয়েছে",
+                message: "অর্ডার #" + (order.orderId || id) + " এর নতুন Status: " + newStatus + "।",
+                type: "order_status",
+                relatedId: id
+            });
+            const reversedProfit = Number(order.walletProfit ?? getOrderProfit(order)) || 0;
+            if (reversedProfit > 0) {
+                await sendResellerNotification({
+                    uid: resellerUID,
+                    title: "Wallet থেকে Order Profit সমন্বয় করা হয়েছে",
+                    message: "অর্ডার #" + (order.orderId || id) + " " + newStatus + " হওয়ায় ৳" + formatMoney(reversedProfit) + " আপনার Wallet থেকে সমন্বয় করা হয়েছে।",
+                    type: "wallet_debit",
+                    relatedId: id,
+                    amount: reversedProfit
+                });
+            }
             const localOrder = allOrders.find(item => item.internalId === id);
             if (localOrder) {
                 localOrder.status = newStatus;
@@ -2357,6 +2377,13 @@ async function changeStatus(
             }
         );
 
+        await sendResellerNotification({
+            uid: getResellerUID(order),
+            title: "আপনার অর্ডারের Status আপডেট হয়েছে",
+            message: "অর্ডার #" + (order.orderId || id) + " এর নতুন Status: " + newStatus + "।",
+            type: "order_status",
+            relatedId: id
+        });
 
         order.status =
             newStatus;
@@ -3018,6 +3045,10 @@ async function deliverOrderAndAddProfit(
                     orderId
             );
 
+        const resellerUID = localOrder ? getResellerUID(localOrder) : "";
+        const profitWasAlreadyCredited = localOrder?.profitAddedToWallet === true
+            && localOrder?.walletProfitReversed !== true;
+        const deliveredProfit = localOrder ? getOrderProfit(localOrder) : 0;
 
         if (localOrder) {
 
@@ -3048,6 +3079,25 @@ async function deliverOrderAndAddProfit(
 
         }
 
+
+        await sendResellerNotification({
+            uid: resellerUID,
+            title: "আপনার অর্ডার Delivered হয়েছে",
+            message: "অর্ডার #" + (localOrder?.orderId || orderId) + " সফলভাবে Delivered হয়েছে।",
+            type: "order_delivered",
+            relatedId: orderId
+        });
+
+        if (!profitWasAlreadyCredited && deliveredProfit > 0) {
+            await sendResellerNotification({
+                uid: resellerUID,
+                title: "আপনার Wallet-এ Profit যোগ হয়েছে",
+                message: "অর্ডার #" + (localOrder?.orderId || orderId) + " থেকে ৳" + formatMoney(deliveredProfit) + " Profit আপনার Wallet-এ যোগ করা হয়েছে।",
+                type: "wallet_credit",
+                relatedId: orderId,
+                amount: deliveredProfit
+            });
+        }
 
         // =============================================
         // UPDATE LOCAL CACHE
