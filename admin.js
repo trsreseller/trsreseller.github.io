@@ -1,4 +1,5 @@
 import { db, auth } from "./firebase.js";
+import { sendResellerNotification } from "./notification-service.js";
 import {
   collection,
   addDoc,
@@ -2191,6 +2192,13 @@ document.addEventListener(
         }
       );
 
+      await sendResellerNotification({
+        uid: id,
+        title: "আপনার Reseller Account Approved হয়েছে",
+        message: "অভিনন্দন! আপনার TRS Reseller Account Approved হয়েছে। এখন আপনি আপনার Dashboard থেকে কাজ শুরু করতে পারবেন।",
+        type: "account_approved",
+        relatedId: id
+      });
 
       alert(
         "Reseller Approved Successfully!"
@@ -2292,6 +2300,13 @@ document.addEventListener(
         }
       );
 
+      await sendResellerNotification({
+        uid: id,
+        title: "আপনার Reseller আবেদন আপডেট হয়েছে",
+        message: "দুঃখিত, আপনার TRS Reseller আবেদনটি অনুমোদিত হয়নি। বিস্তারিত জানতে Support-এর সঙ্গে যোগাযোগ করুন।",
+        type: "account_rejected",
+        relatedId: id
+      });
 
       alert(
         "Reseller Rejected!"
