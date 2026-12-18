@@ -16,6 +16,7 @@ import {
 
 import { signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import { sendResellerNotification } from "./notification-service.js";
+import { logAdminActivity } from "./admin-activity.js";
 
 
 // =====================================================
@@ -2007,6 +2008,12 @@ if (
                         paymentProvider: "Cash on Delivery"
                     });
 
+                    await logAdminActivity({
+                        category: "order",
+                        action: "created",
+                        description: "New COD order placed: #" + orderRef.id,
+                        relatedId: orderRef.id
+                    });
                     console.log("✅ COD Order Created:", orderRef.id);
                     await sendResellerNotification({
                         uid: user.uid,
