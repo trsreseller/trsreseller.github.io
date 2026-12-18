@@ -1944,20 +1944,46 @@ async function approveWithdrawal(){
             const resellerData = resellerSnapshot.data();
             const oldWallet = walletSnapshot.exists() ? walletSnapshot.data() : {};
 
+            const amount = Number(freshData.amount || 0);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                throw new Error("Withdrawal amount সঠিক নয়।");
+            }
+
+            const currentBalance = Number(
+                resellerData.wallet ??
+                resellerData.balance ??
+                oldWallet.balance ??
+                0
+            );
+            if (!Number.isFinite(currentBalance) || currentBalance < 0) {
+                throw new Error("Reseller wallet balance সঠিক নয়।");
+            }
+
+            // New requests are deducted only at approval.
+            // Older requests were already deducted when submitted.
+            const shouldDeductBalanceNow =
+                freshData.balanceDeductedOnRequest === false;
+
+            if (shouldDeductBalanceNow && amount > currentBalance) {
+                throw new Error("Reseller wallet-এ পর্যাপ্ত balance নেই। Request cancel করুন অথবা balance সমন্বয় করুন।");
+            }
+
+            const approvedBalance = Math.round((
+                currentBalance - (shouldDeductBalanceNow ? amount : 0)
+            ) * 100) / 100;
+
             const totalWithdrawn = Number(
                 oldWallet.totalWithdrawn ??
                 resellerData.totalWithdrawn ??
                 0
             ) || 0;
 
-            // New requests count as withdrawn only when approved.
-            // Legacy requests already counted the amount at request time.
             const shouldCountWithdrawalNow =
                 freshData.totalWithdrawnOnRequest === false;
 
             const approvedTotalWithdrawn = Math.round((
                 totalWithdrawn +
-                (shouldCountWithdrawalNow ? Number(freshData.amount || 0) : 0)
+                (shouldCountWithdrawalNow ? amount : 0)
             ) * 100) / 100;
 
             transaction.update(withdrawalRef, {
@@ -1967,12 +1993,7 @@ async function approveWithdrawal(){
             });
 
             transaction.set(walletRef, {
-                balance: Number(
-                    oldWallet.balance ??
-                    resellerData.wallet ??
-                    resellerData.balance ??
-                    0
-                ) || 0,
+                balance: approvedBalance,
                 totalEarnings: Number(
                     oldWallet.totalEarnings ??
                     resellerData.totalEarnings ??
@@ -1984,7 +2005,10 @@ async function approveWithdrawal(){
             }, { merge: true });
 
             transaction.set(resellerRef, {
-                totalWithdrawn: approvedTotalWithdrawn
+                wallet: approvedBalance,
+                balance: approvedBalance,
+                totalWithdrawn: approvedTotalWithdrawn,
+                updatedAt: new Date()
             }, { merge: true });
         });
 
@@ -2242,8 +2266,14 @@ async function cancelWithdrawal(){
                     throw new Error("Reseller wallet balance সঠিক নয়।");
                 }
 
-                const restoredBalance =
-                    Math.round((currentBalance + amount) * 100) / 100;
+                // New requests have not deducted balance yet.
+                // Legacy requests (without this flag) were deducted at request time.
+                const shouldRestoreBalance =
+                    currentWithdrawal.balanceDeductedOnRequest !== false;
+
+                const restoredBalance = shouldRestoreBalance
+                    ? Math.round((currentBalance + amount) * 100) / 100
+                    : currentBalance;
 
                 const previousTotalWithdrawn = Number(
                     oldWallet.totalWithdrawn ??
