@@ -422,34 +422,39 @@ async function getDashboardData(
   // LOAD IN PARALLEL
   // ---------------------------------------------------
 
-  const [
-    products,
-    orders,
-    resellers
-  ] = await Promise.all([
+  // Load each collection independently. One failed collection
+  // must not prevent the other dashboard counts from appearing.
+  const collectionJobs = [
+    ["products", CACHE_TIME.products],
+    ["orders", CACHE_TIME.dashboard],
+    ["resellers", CACHE_TIME.resellers]
+  ];
 
-    loadCollection(
-      "products",
-      "products",
-      CACHE_TIME.products,
-      forceRefresh
-    ),
+  const settled = await Promise.all(collectionJobs.map(async ([name, duration]) => {
+    try {
+      const result = await Promise.race([
+        loadCollection(name, name, duration, forceRefresh),
+        new Promise((_, reject) => setTimeout(
+          () => reject(new Error(name + " collection request timed out after 15 seconds")),
+          15000
+        ))
+      ]);
+      return { name, data: result, error: null };
+    } catch (error) {
+      console.error("Dashboard collection failed:", name, error);
+      loadingLocks[name] = null;
+      const cached = memoryCache[name] || readCache(name, 24 * 60 * 60 * 1000);
+      return { name, data: Array.isArray(cached) ? cached : [], error };
+    }
+  }));
 
-    loadCollection(
-      "orders",
-      "orders",
-      CACHE_TIME.dashboard,
-      forceRefresh
-    ),
-
-    loadCollection(
-      "resellers",
-      "resellers",
-      CACHE_TIME.resellers,
-      forceRefresh
-    )
-
-  ]);
+  const collectionData = Object.fromEntries(
+    settled.map(item => [item.name, item.data])
+  );
+  const products = collectionData.products;
+  const orders = collectionData.orders;
+  const resellers = collectionData.resellers;
+  const failedCollections = settled.filter(item => item.error).map(item => item.name);
 
 
   let totalRevenue = 0;
@@ -509,7 +514,8 @@ async function getDashboardData(
     totalResellers:
       resellers.length,
 
-    totalRevenue
+    totalRevenue,
+    failedCollections
 
   };
 
@@ -641,6 +647,9 @@ async function loadDashboard(
       data
     );
 
+    if (data?.failedCollections?.length) {
+      console.warn("Some dashboard counts may be incomplete:", data.failedCollections);
+    }
 
     console.log(
       "Dashboard Loaded:",
@@ -3020,7 +3029,13 @@ async function loadRecentActivity() {
   container.innerHTML = '<div class="activity-empty">Activity লোড হচ্ছে...</div>';
 
   try {
-    const items = await getRecentAdminActivities(20);
+    const items = await Promise.race([
+      getRecentAdminActivities(20),
+      new Promise((_, reject) => setTimeout(
+        () => reject(new Error("Recent Activity request timed out after 15 seconds")),
+        15000
+      ))
+    ]);
     if (!items.length) {
       container.innerHTML = '<div class="activity-empty">এখনো কোনো Activity পাওয়া যায়নি। নতুন কাজ হলে এখানে দেখা যাবে।</div>';
       return;
@@ -3050,7 +3065,7 @@ async function loadRecentActivity() {
     }).join("");
   } catch (error) {
     console.error("Recent Activity Load Error:", error);
-    container.innerHTML = '<div class="activity-empty">Activity load করা যায়নি। Firestore Rules পরীক্ষা করুন।</div>';
+    container.innerHTML = '<div class="activity-empty">Activity লোড করা যায়নি। Internet connection ও Firebase Firestore Rules পরীক্ষা করুন। পেজ Reload করে আবার চেষ্টা করুন।</div>';
   }
 }
 
