@@ -6,6 +6,7 @@
 // =====================================================
 
 import { auth, db } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 
 import {
     collection,
@@ -3336,6 +3337,13 @@ async function handleSaveProduct() {
                 productData
             );
 
+            await logAdminActivity({
+                category: "product",
+                action: "updated",
+                description: "Product updated: " + (productData.name || "Product"),
+                relatedId: editingProduct.id
+            });
+
 
             /*
              * Update local state immediately.
@@ -3396,6 +3404,13 @@ async function handleSaveProduct() {
                     ),
                     productData
                 );
+
+            await logAdminActivity({
+                category: "product",
+                action: "created",
+                description: "New product added: " + (productData.name || "Product"),
+                relatedId: newProductRef.id
+            });
 
 
             /*
@@ -3517,6 +3532,13 @@ async function deleteProduct(
                 product.id
             )
         );
+
+        await logAdminActivity({
+            category: "product",
+            action: "deleted",
+            description: "Product deleted: " + (product.name || product.id),
+            relatedId: product.id
+        });
 
 
         allProducts =
