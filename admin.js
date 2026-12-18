@@ -1,5 +1,6 @@
 import { db, auth } from "./firebase.js";
 import { sendResellerNotification } from "./notification-service.js";
+import { logAdminActivity, getRecentAdminActivities, formatActivityDate } from "./admin-activity.js";
 import {
   collection,
   addDoc,
@@ -1603,6 +1604,13 @@ if (saveProduct) {
           );
 
 
+          await logAdminActivity({
+            category: "product",
+            action: "updated",
+            description: "Product updated: " + name,
+            relatedId: editingId
+          });
+
           alert(
             "Product Updated Successfully!"
           );
@@ -1624,6 +1632,13 @@ if (saveProduct) {
               productData
             );
 
+
+          await logAdminActivity({
+            category: "product",
+            action: "created",
+            description: "New product added: " + name,
+            relatedId: newDoc.id
+          });
 
           // Update memory cache
           // immediately.
@@ -1873,8 +1888,15 @@ if (saveCategory) {
           );
 
 
+        await logAdminActivity({
+          category: "category",
+          action: "created",
+          description: "New category added: " + categoryName,
+          relatedId: newDoc.id
+        });
+
         alert(
-          "Category Saved Successfully!\n\n" +
+          "Category Saved Successfully!\n\n"
           "Category: " +
           categoryName
         );
@@ -1972,6 +1994,13 @@ document.addEventListener(
         )
       );
 
+
+      await logAdminActivity({
+        category: "product",
+        action: "deleted",
+        description: "Product deleted. Product ID: " + id,
+        relatedId: id
+      });
 
       alert(
         "Product Deleted"
@@ -2192,6 +2221,13 @@ document.addEventListener(
         }
       );
 
+      await logAdminActivity({
+        category: "reseller",
+        action: "approved",
+        description: "Reseller account approved. Reseller ID: " + id,
+        relatedId: id
+      });
+
       await sendResellerNotification({
         uid: id,
         title: "আপনার Reseller Account Approved হয়েছে",
@@ -2299,6 +2335,13 @@ document.addEventListener(
             "Rejected"
         }
       );
+
+      await logAdminActivity({
+        category: "reseller",
+        action: "rejected",
+        description: "Reseller application rejected. Reseller ID: " + id,
+        relatedId: id
+      });
 
       await sendResellerNotification({
         uid: id,
@@ -2883,6 +2926,8 @@ onAuthStateChanged(
     }
 
 
+    loadRecentActivity();
+
     // -------------------------------------------------
     // 2. FAST DASHBOARD
     // -------------------------------------------------
@@ -2967,6 +3012,46 @@ onAuthStateChanged(
   }
 );
 
+
+async function loadRecentActivity() {
+  const container = document.getElementById("recentActivityList");
+  if (!container) return;
+
+  container.innerHTML = '<div class="activity-empty">Activity লোড হচ্ছে...</div>';
+
+  try {
+    const items = await getRecentAdminActivities(20);
+    if (!items.length) {
+      container.innerHTML = '<div class="activity-empty">এখনো কোনো Activity পাওয়া যায়নি। নতুন কাজ হলে এখানে দেখা যাবে।</div>';
+      return;
+    }
+
+    const icons = {
+      order: "fa-cart-shopping",
+      product: "fa-box",
+      category: "fa-layer-group",
+      reseller: "fa-users",
+      wallet: "fa-wallet",
+      withdrawal: "fa-money-bill-transfer",
+      notification: "fa-bell",
+      system: "fa-clock"
+    };
+
+    container.innerHTML = items.map(item => {
+      const icon = icons[item.category] || "fa-clock";
+      return `<article class="activity-item">
+        <span class="activity-icon"><i class="fas ${icon}"></i></span>
+        <div class="activity-copy">
+          <strong>${escapeHTML(item.description || "Admin activity")}</strong>
+          <small>${escapeHTML(formatActivityDate(item.createdAt))}</small>
+        </div>
+      </article>`;
+    }).join("");
+  } catch (error) {
+    console.error("Recent Activity Load Error:", error);
+    container.innerHTML = '<div class="activity-empty">Activity load করা যায়নি। Firestore Rules পরীক্ষা করুন।</div>';
+  }
+}
 
 // =====================================================
 // GLOBAL ERROR SAFETY
