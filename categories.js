@@ -6,6 +6,7 @@
    ===================================================== */
 
 import { db } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 import { requireAdminAccess } from "./admin-guard.js";
 
 import {
@@ -992,6 +993,13 @@ saveCategory.addEventListener("click", async () => {
                 categoryData
             );
 
+            await logAdminActivity({
+                category: "category",
+                action: "updated",
+                description: "Category updated: " + name,
+                relatedId: editingId
+            });
+
             const index = allCategories.findIndex(
                 item => item.id === editingId
             );
@@ -1025,6 +1033,13 @@ saveCategory.addEventListener("click", async () => {
                 collection(db, "categories"),
                 categoryData
             );
+
+            await logAdminActivity({
+                category: "category",
+                action: "created",
+                description: "New category added: " + name,
+                relatedId: newDoc.id
+            });
 
             allCategories.push({
                 id: newDoc.id,
@@ -1089,6 +1104,13 @@ async function deleteCategory(id) {
         }
 
         await deleteDoc(doc(db, "categories", id));
+
+        await logAdminActivity({
+            category: "category",
+            action: "deleted",
+            description: "Category deleted. Category ID: " + id,
+            relatedId: id
+        });
 
         allCategories = allCategories.filter(
             category => category.id !== id
