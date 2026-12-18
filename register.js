@@ -11,6 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 import { auth, db } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 
 // Optional admin email notification settings.
 const EMAILJS_SERVICE_ID = "service_i30nr3z";
@@ -790,6 +791,12 @@ async function registerReseller() {
 
         );
 
+        await logAdminActivity({
+            category: "reseller",
+            action: "registered",
+            description: "New reseller registration: " + name + (shop ? " (" + shop + ")" : ""),
+            relatedId: uid
+        });
 
         // =============================================
         // SEND ADMIN EMAIL NOTIFICATION
