@@ -102,8 +102,10 @@ service cloud.firestore {
         && request.resource.data.status == "Pending"
         && request.resource.data.products is list
         && request.resource.data.products.size() > 0
-        && request.resource.data.profitAddedToWallet == false
-        && request.resource.data.walletProfit == 0;
+        && (!("profitAddedToWallet" in request.resource.data)
+          || request.resource.data.profitAddedToWallet == false)
+        && (!("walletProfit" in request.resource.data)
+          || request.resource.data.walletProfit == 0);
 
       allow update: if isAdmin()
         || (
