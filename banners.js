@@ -1,4 +1,5 @@
 import { db } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 import { requireAdminAccess } from "./admin-guard.js";
 
 import {
@@ -122,11 +123,18 @@ if (saveBanner) {
         throw new Error(data?.error?.message || "Image upload failed.");
       }
 
-      await addDoc(collection(db, "banners"), {
+      const bannerRef = await addDoc(collection(db, "banners"), {
         title,
         image: data.secure_url,
         status: true,
         createdAt: new Date()
+      });
+
+      await logAdminActivity({
+        category: "banner",
+        action: "created",
+        description: "New banner added: " + (title || "Banner"),
+        relatedId: bannerRef.id
       });
 
       bannerImage.value = "";
@@ -160,10 +168,22 @@ if (bannerList) {
     try {
       if (isDelete) {
         await deleteDoc(doc(db, "banners", id));
+        await logAdminActivity({
+          category: "banner",
+          action: "deleted",
+          description: "Banner deleted. Banner ID: " + id,
+          relatedId: id
+        });
       } else {
         const currentStatus = button.dataset.status === "true";
         await updateDoc(doc(db, "banners", id), {
           status: !currentStatus
+        });
+        await logAdminActivity({
+          category: "banner",
+          action: "status_changed",
+          description: "Banner " + (currentStatus ? "disabled" : "enabled") + ". Banner ID: " + id,
+          relatedId: id
         });
       }
       await loadBanners();
