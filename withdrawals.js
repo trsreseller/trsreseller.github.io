@@ -5,6 +5,7 @@
 // =====================================================
 
 import { db } from "./firebase.js";
+import { sendResellerNotification } from "./notification-service.js";
 import { requireAdminAccess } from "./admin-guard.js";
 
 import {
@@ -2012,6 +2013,23 @@ async function approveWithdrawal(){
             }, { merge: true });
         });
 
+        await sendResellerNotification({
+            uid: withdrawal.uid,
+            title: "আপনার Withdrawal Approved হয়েছে",
+            message: "আপনার ৳" + formatMoney(withdrawal.amount) + " Withdrawal আবেদন Approved হয়েছে।",
+            type: "withdrawal_approved",
+            relatedId: requestId,
+            amount: withdrawal.amount
+        });
+
+        await sendResellerNotification({
+            uid: withdrawal.uid,
+            title: "আপনার Wallet Balance আপডেট হয়েছে",
+            message: "৳" + formatMoney(withdrawal.amount) + " Withdrawal অনুমোদনের কারণে আপনার Wallet Balance থেকে সমন্বয় করা হয়েছে।",
+            type: "wallet_debit",
+            relatedId: requestId,
+            amount: withdrawal.amount
+        });
 
         /*
          * Update local state immediately.
@@ -2342,6 +2360,24 @@ async function cancelWithdrawal(){
             }
         );
 
+
+        await sendResellerNotification({
+            uid,
+            title: "আপনার Withdrawal আবেদন Cancelled হয়েছে",
+            message: "আপনার ৳" + formatMoney(amount) + " Withdrawal আবেদন Cancelled হয়েছে। কারণ: " + adminNote,
+            type: "withdrawal_cancelled",
+            relatedId: requestId,
+            amount
+        });
+
+        await sendResellerNotification({
+            uid,
+            title: "আপনার Wallet Balance ফেরত দেওয়া হয়েছে",
+            message: "Withdrawal বাতিল হওয়ায় ৳" + formatMoney(amount) + " আপনার Wallet Balance-এ ফেরত দেওয়া হয়েছে।",
+            type: "wallet_credit",
+            relatedId: requestId,
+            amount
+        });
 
         /*
          * Update local state immediately.
