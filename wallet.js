@@ -1249,7 +1249,6 @@ if (withdrawForm) {
                  * Withdrawal requests do not change wallet balances.
                  * The balance is deducted only when Admin approves the request.
                  */
-                const requestRef = doc(collection(db, "withdrawals"));
                 await addDoc(collection(db, "withdrawals"), {
                     uid: currentUser.uid,
                     amount,
