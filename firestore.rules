@@ -265,6 +265,12 @@ service cloud.firestore {
               && exists(/databases/$(database)/documents/withdrawals/$(request.resource.data.relatedId))
               && get(/databases/$(database)/documents/withdrawals/$(request.resource.data.relatedId)).data.uid == request.auth.uid
             )
+            || (
+              request.resource.data.category == "reseller"
+              && request.resource.data.action == "registered"
+              && exists(/databases/$(database)/documents/resellers/$(request.resource.data.relatedId))
+              && request.resource.data.relatedId == request.auth.uid
+            )
           )
         );
 
