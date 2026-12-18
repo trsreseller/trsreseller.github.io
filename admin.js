@@ -3034,6 +3034,7 @@ async function loadRecentActivity() {
       wallet: "fa-wallet",
       withdrawal: "fa-money-bill-transfer",
       notification: "fa-bell",
+      banner: "fa-images",
       system: "fa-clock"
     };
 
@@ -3052,6 +3053,8 @@ async function loadRecentActivity() {
     container.innerHTML = '<div class="activity-empty">Activity load করা যায়নি। Firestore Rules পরীক্ষা করুন।</div>';
   }
 }
+
+window.addEventListener("focus", loadRecentActivity);
 
 // =====================================================
 // GLOBAL ERROR SAFETY
