@@ -6,6 +6,7 @@
 
 import { db } from "./firebase.js";
 import { sendResellerNotification } from "./notification-service.js";
+import { logAdminActivity } from "./admin-activity.js";
 import { requireAdminAccess } from "./admin-guard.js";
 
 import {
@@ -2013,6 +2014,14 @@ async function approveWithdrawal(){
             }, { merge: true });
         });
 
+        await logAdminActivity({
+            category: "withdrawal",
+            action: "approved",
+            description: "Withdrawal approved: ৳" + formatMoney(withdrawal.amount) + " (Request " + requestId + ")",
+            relatedId: requestId,
+            amount: withdrawal.amount
+        });
+
         await sendResellerNotification({
             uid: withdrawal.uid,
             title: "আপনার Withdrawal Approved হয়েছে",
@@ -2360,6 +2369,14 @@ async function cancelWithdrawal(){
             }
         );
 
+
+        await logAdminActivity({
+            category: "withdrawal",
+            action: "cancelled",
+            description: "Withdrawal cancelled: ৳" + formatMoney(amount) + " (Request " + requestId + "). Reason: " + adminNote,
+            relatedId: requestId,
+            amount
+        });
 
         await sendResellerNotification({
             uid,
