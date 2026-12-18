@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 
 import {
     addDoc,
@@ -485,6 +486,13 @@ if (verifyBtn) {
                         orderData
                     );
 
+
+                await logAdminActivity({
+                    category: "order",
+                    action: "created",
+                    description: "New Nagad order submitted: #" + orderRef.id,
+                    relatedId: orderRef.id
+                });
 
                 console.log(
                     "Nagad Order Created:",
