@@ -15,6 +15,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 import { signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { sendResellerNotification } from "./notification-service.js";
 
 
 // =====================================================
@@ -2007,6 +2008,13 @@ if (
                     });
 
                     console.log("✅ COD Order Created:", orderRef.id);
+                    await sendResellerNotification({
+                        uid: user.uid,
+                        title: "আপনার অর্ডার সফলভাবে Place হয়েছে",
+                        message: "আপনার অর্ডার #" + orderRef.id + " সফলভাবে Place হয়েছে। অর্ডারটি বর্তমানে Pending অবস্থায় রয়েছে। পরবর্তী Status পরিবর্তন হলে আপনাকে জানানো হবে।",
+                        type: "order_placed",
+                        relatedId: orderRef.id
+                    });
                     try { localStorage.removeItem("cart"); } catch (storageError) {
                         console.warn("Order created but cart could not be cleared:", storageError);
                     }
