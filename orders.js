@@ -2372,16 +2372,25 @@ async function changeStatus(
 
     try {
 
+        const statusUpdate = {
+            status: newStatus
+        };
+
+        // When Admin confirms a prepaid order, record that its payment
+        // was manually checked and verified in the Order details.
+        if (
+            newStatus === "Confirmed" &&
+            order.paymentMethod &&
+            order.paymentMethod !== "COD" &&
+            order.paymentStatus === "Pending Verification"
+        ) {
+            statusUpdate.paymentStatus = "Verified";
+            statusUpdate.paymentVerifiedAt = new Date();
+        }
+
         await updateDoc(
-            doc(
-                db,
-                "orders",
-                id
-            ),
-            {
-                status:
-                    newStatus
-            }
+            doc(db, "orders", id),
+            statusUpdate
         );
 
         await logAdminActivity({
