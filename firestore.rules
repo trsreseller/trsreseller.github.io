@@ -192,7 +192,37 @@ service cloud.firestore {
           resource.data.audience == "all"
           || request.auth.uid in resource.data.recipientUids
         ));
-      allow create, update, delete: if isAdmin();
+
+      // Admin can create notices; a reseller can create only a private notice for themselves.
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.keys().hasOnly([
+            "title",
+            "message",
+            "audience",
+            "recipientUids",
+            "type",
+            "relatedId",
+            "amount",
+            "createdAt",
+            "createdBy"
+          ])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 120
+          && request.resource.data.message is string
+          && request.resource.data.message.size() > 0
+          && request.resource.data.message.size() <= 1500
+          && request.resource.data.audience == "selected"
+          && request.resource.data.recipientUids is list
+          && request.resource.data.recipientUids.size() == 1
+          && request.resource.data.recipientUids[0] == request.auth.uid
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt is timestamp
+        );
+
+      allow update, delete: if isAdmin();
     }
 
     // Each reseller can manage only their own notification read-state.
