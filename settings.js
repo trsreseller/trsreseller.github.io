@@ -1,4 +1,5 @@
 import { db } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 import { requireAdminAccess } from "./admin-guard.js";
 
 import {
@@ -436,6 +437,12 @@ if (saveBtn) {
             merge: true
           }
         );
+
+        await logAdminActivity({
+          category: "system",
+          action: "settings_updated",
+          description: "Website settings updated."
+        });
 
         // Update the shared header/footer immediately without waiting for reload.
         try {
