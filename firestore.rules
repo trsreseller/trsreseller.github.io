@@ -3,7 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // The only trusted administrator is the Firebase Auth account below.
     function signedIn() {
       return request.auth != null;
     }
@@ -17,7 +16,7 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Public storefront catalogue. Only Admin can change catalogue data.
+    // Public storefront catalogue: everyone can view; only Admin can edit.
     match /products/{productId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
@@ -28,15 +27,13 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // These two documents contain storefront branding and checkout options.
-    // Do not store private credentials or secret API keys in them.
+    // Public settings used by the website. Never store secrets here.
     match /settings/{settingId} {
       allow read: if settingId in ["website", "deliveryPayment"];
       allow create, update, delete: if isAdmin();
     }
 
-    // A reseller may register their own pending profile and edit only
-    // the basic profile fields used by the reseller dashboard.
+    // Reseller profile.
     match /resellers/{uid} {
       allow read: if isAdmin() || isOwner(uid);
 
@@ -44,8 +41,28 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == "Pending"
         && request.resource.data.wallet == 0
-        && request.resource.data.balance == 0;
+        && request.resource.data.balance == 0
+        && request.resource.data.keys().hasOnly([
+          "uid",
+          "fullName",
+          "name",
+          "shopName",
+          "facebookPage",
+          "website",
+          "address",
+          "phone",
+          "email",
+          "status",
+          "wallet",
+          "balance",
+          "totalProfit",
+          "totalOrders",
+          "createdAt",
+          "registeredAt",
+          "accountType"
+        ]);
 
+      // Resellers can edit only their own basic profile fields.
       allow update: if isAdmin()
         || (
           isOwner(uid)
@@ -64,13 +81,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Resellers can create their own pending orders and read only their
-    // own orders. All changes to existing orders are Admin-only.
+    // Orders: Admin has full access; reseller can create their own order,
+    // read their own orders, and cancel only their own still-pending order.
     match /orders/{orderId} {
       allow read: if isAdmin()
         || (
           signedIn()
-          && resource.data.resellerId == request.auth.uid
+          && (
+            resource.data.resellerId == request.auth.uid
+            || resource.data.uid == request.auth.uid
+            || resource.data.userId == request.auth.uid
+            || resource.data.resellerUID == request.auth.uid
+            || resource.data.resellerUid == request.auth.uid
+          )
         );
 
       allow create: if signedIn()
@@ -79,21 +102,33 @@ service cloud.firestore {
         && request.resource.data.status == "Pending"
         && request.resource.data.products is list
         && request.resource.data.products.size() > 0
-        && request.resource.data.profitAddedToWallet != true
-        && request.resource.data.walletProfit != true;
+        && request.resource.data.profitAddedToWallet == false
+        && request.resource.data.walletProfit == 0;
 
-      allow update, delete: if isAdmin();
-    }
-
-    // A reseller may submit a withdrawal request, but cannot change its
-    // status or directly change wallet balances. New requests are not
-    // deducted until Admin approves them.
-    match /withdrawals/{withdrawalId} {
-      allow read: if isAdmin()
+      allow update: if isAdmin()
         || (
           signedIn()
-          && resource.data.uid == request.auth.uid
+          && (
+            resource.data.resellerId == request.auth.uid
+            || resource.data.uid == request.auth.uid
+            || resource.data.userId == request.auth.uid
+            || resource.data.resellerUID == request.auth.uid
+            || resource.data.resellerUid == request.auth.uid
+          )
+          && resource.data.status == "Pending"
+          && request.resource.data.status == "Cancelled"
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["status", "cancelledAt"])
         );
+
+      allow delete: if isAdmin();
+    }
+
+    // Resellers can submit their own withdrawal requests. Only Admin can
+    // approve/cancel requests or change wallet balances.
+    match /withdrawals/{withdrawalId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
 
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -124,8 +159,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Resellers may view their wallet and ledger, but only Admin may
-    // credit/debit balances or create ledger entries.
+    // Wallet balance and wallet ledger are read-only to the owning reseller.
     match /wallets/{uid} {
       allow read: if isAdmin() || isOwner(uid);
       allow create, update, delete: if isAdmin();
@@ -133,18 +167,17 @@ service cloud.firestore {
 
     match /walletTransactions/{transactionId} {
       allow read: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.uid == request.auth.uid
-        );
+        || (signedIn() && resource.data.uid == request.auth.uid);
       allow create, update, delete: if isAdmin();
     }
 
-    // User records and every other collection are private to Admin by default.
+    // Reseller dashboard reads its own optional user profile record.
     match /users/{userId} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin() || isOwner(userId);
+      allow create, update, delete: if isAdmin();
     }
 
+    // All collections not explicitly opened above are Admin-only.
     match /{document=**} {
       allow read, write: if isAdmin();
     }
