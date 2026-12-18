@@ -235,6 +235,42 @@ service cloud.firestore {
       allow delete: if isAdmin() || isOwner(uid);
     }
 
+    // Admin activity feed. Resellers may add only an activity entry
+    // for an order or withdrawal document they created themselves.
+    match /activityLogs/{activityId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.description is string
+          && request.resource.data.description.size() > 0
+          && request.resource.data.description.size() <= 500
+          && request.resource.data.relatedId is string
+          && (
+            (
+              request.resource.data.category == "order"
+              && request.resource.data.action == "created"
+              && exists(/databases/$(database)/documents/orders/$(request.resource.data.relatedId))
+              && (
+                get(/databases/$(database)/documents/orders/$(request.resource.data.relatedId)).data.resellerId == request.auth.uid
+                || get(/databases/$(database)/documents/orders/$(request.resource.data.relatedId)).data.uid == request.auth.uid
+              )
+            )
+            || (
+              request.resource.data.category == "withdrawal"
+              && request.resource.data.action == "requested"
+              && exists(/databases/$(database)/documents/withdrawals/$(request.resource.data.relatedId))
+              && get(/databases/$(database)/documents/withdrawals/$(request.resource.data.relatedId)).data.uid == request.auth.uid
+            )
+          )
+        );
+
+      allow update, delete: if isAdmin();
+    }
+
     // All collections not explicitly opened above are Admin-only.
     match /{document=**} {
       allow read, write: if isAdmin();
