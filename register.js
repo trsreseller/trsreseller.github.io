@@ -1132,6 +1132,125 @@ async function registerReseller() {
 
 
 // =====================================================
+// MULTI-STEP REGISTRATION NAVIGATION
+// =====================================================
+
+const registrationSteps = Array.from(
+    document.querySelectorAll(".register-step")
+);
+const nextStepBtn = document.getElementById("nextStepBtn");
+const previousStepBtn = document.getElementById("previousStepBtn");
+const stepLabel = document.getElementById("stepLabel");
+const stepPercent = document.getElementById("stepPercent");
+const stepProgressFill = document.getElementById("stepProgressFill");
+const stepDots = Array.from(document.querySelectorAll(".register-step-dot"));
+let currentRegistrationStep = 1;
+
+function showRegistrationStep(step) {
+    currentRegistrationStep = Math.max(1, Math.min(3, step));
+
+    registrationSteps.forEach(section => {
+        const isActive = Number(section.dataset.step) === currentRegistrationStep;
+        section.hidden = !isActive;
+        section.classList.toggle("active", isActive);
+    });
+
+    const percent = Math.round((currentRegistrationStep / 3) * 100);
+    if (stepLabel) stepLabel.textContent = `Step ${currentRegistrationStep} of 3`;
+    if (stepPercent) stepPercent.textContent = `${percent}%`;
+    if (stepProgressFill) stepProgressFill.style.width = `${percent}%`;
+
+    stepDots.forEach((dot, index) => {
+        dot.classList.toggle("active", index + 1 === currentRegistrationStep);
+        dot.classList.toggle("completed", index + 1 < currentRegistrationStep);
+    });
+
+    if (previousStepBtn) previousStepBtn.hidden = currentRegistrationStep === 1;
+    if (nextStepBtn) nextStepBtn.hidden = currentRegistrationStep === 3;
+    if (registerBtn) registerBtn.hidden = currentRegistrationStep !== 3;
+
+    const bodyTop = document.querySelector(".register-box")?.getBoundingClientRect().top;
+    if (bodyTop !== undefined && bodyTop < 0) {
+        document.querySelector(".register-box")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+function validateCurrentStep() {
+    if (currentRegistrationStep === 1) {
+        const name = fullName?.value.trim() || "";
+        const shop = shopName?.value.trim() || "";
+        const facebook = facebookPage?.value.trim() || "";
+        const site = website?.value.trim() || "";
+
+        if (name.length < 2) {
+            popupError("সঠিক Full Name দিন।", "Missing Information");
+            fullName?.focus();
+            return false;
+        }
+        if (!shop) {
+            popupError("Shop Name দিন।", "Missing Information");
+            shopName?.focus();
+            return false;
+        }
+        if (!facebook) {
+            popupError("Facebook Page Link দিন।", "Missing Information");
+            facebookPage?.focus();
+            return false;
+        }
+        if (!isValidURL(facebook)) {
+            popupError("Facebook Page Link সঠিক নয়।", "Invalid Facebook Link");
+            facebookPage?.focus();
+            return false;
+        }
+        if (site && !isValidURL(site)) {
+            popupError("Website URL সঠিক নয়।", "Invalid Website URL");
+            website?.focus();
+            return false;
+        }
+    }
+
+    if (currentRegistrationStep === 2) {
+        const userAddress = address?.value.trim() || "";
+        const userPhone = normalizePhone(phone?.value || "");
+        const userEmail = email?.value.trim().toLowerCase() || "";
+
+        if (!userAddress) {
+            popupError("Address দিন।", "Missing Information");
+            address?.focus();
+            return false;
+        }
+        if (!userPhone || !isValidBangladeshPhone(userPhone)) {
+            popupError("সঠিক Bangladesh Phone Number দিন। উদাহরণ: 01XXXXXXXXX", "Invalid Phone Number");
+            phone?.focus();
+            return false;
+        }
+        if (!userEmail || !isValidEmail(userEmail)) {
+            popupError("সঠিক Email Address দিন।", "Invalid Email");
+            email?.focus();
+            return false;
+        }
+    }
+
+    return true;
+}
+
+if (nextStepBtn) {
+    nextStepBtn.addEventListener("click", () => {
+        if (!validateCurrentStep()) return;
+        showRegistrationStep(currentRegistrationStep + 1);
+    });
+}
+
+if (previousStepBtn) {
+    previousStepBtn.addEventListener("click", () => {
+        showRegistrationStep(currentRegistrationStep - 1);
+    });
+}
+
+showRegistrationStep(1);
+
+
+// =====================================================
 // REGISTER BUTTON
 // =====================================================
 
@@ -1184,7 +1303,13 @@ formInputs.forEach(
 
                     event.preventDefault();
 
-                    registerReseller();
+                    if (currentRegistrationStep < 3) {
+                        if (validateCurrentStep()) {
+                            showRegistrationStep(currentRegistrationStep + 1);
+                        }
+                    } else {
+                        registerReseller();
+                    }
 
                 }
 
