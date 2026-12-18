@@ -1,4 +1,5 @@
 import { db, auth } from "./firebase.js";
+import { logAdminActivity } from "./admin-activity.js";
 
 import {
     collection,
@@ -512,6 +513,13 @@ if (verifyBtn) {
                         orderData
                     );
 
+
+                await logAdminActivity({
+                    category: "order",
+                    action: "created",
+                    description: "New bKash order submitted: #" + orderRef.id,
+                    relatedId: orderRef.id
+                });
 
                 console.log(
                     "✅ bKash Order Created:",
