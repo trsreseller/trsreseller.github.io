@@ -1,10 +1,10 @@
 import { auth, db } from "./firebase.js";
+import { sendResellerNotification } from "./notification-service.js";
 import { logAdminActivity } from "./admin-activity.js";
 
 import {
-    addDoc,
-    collection,
     doc,
+    setDoc,
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
@@ -196,6 +196,11 @@ if (verifyBtn) {
 
                 return;
 
+            }
+
+            if (transactionId.length > 100) {
+                alert("Transaction ID সর্বোচ্চ ১০০ অক্ষরের হতে পারবে।");
+                return;
             }
 
 
@@ -477,14 +482,11 @@ if (verifyBtn) {
                 };
 
 
-                const orderRef =
-                    await addDoc(
-                        collection(
-                            db,
-                            "orders"
-                        ),
-                        orderData
-                    );
+                // Deterministic ID prevents duplicate submissions of the same
+                // provider transaction ID by this reseller.
+                const orderId = "prepaid_" + user.uid + "_nagad_" + encodeURIComponent(transactionId);
+                const orderRef = doc(db, "orders", orderId);
+                await setDoc(orderRef, orderData);
 
 
                 await logAdminActivity({
@@ -492,6 +494,15 @@ if (verifyBtn) {
                     action: "created",
                     description: "New Nagad order submitted: #" + orderRef.id,
                     relatedId: orderRef.id
+                });
+
+                await sendResellerNotification({
+                    uid: user.uid,
+                    title: "আপনার Nagad অর্ডার জমা হয়েছে",
+                    message: "আপনার Nagad পেমেন্টের Transaction ID গ্রহণ করা হয়েছে। অর্ডারটি Pending Verification অবস্থায় আছে। Admin পেমেন্ট যাচাই করে Confirm করলে আপনাকে জানানো হবে। Order ID: " + orderRef.id,
+                    type: "order_placed",
+                    relatedId: orderRef.id,
+                    amount
                 });
 
                 console.log(
