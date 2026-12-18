@@ -128,6 +128,27 @@ font-weight:700;
 text-decoration:none;
 }
 
+
+
+/* MULTI-STEP REGISTRATION FORM */
+.register-progress{margin:0 0 25px}
+.register-progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:#64748b;font-size:13px;font-weight:700}
+.register-progress-track{height:7px;background:#e8eef8;border-radius:20px;overflow:hidden}
+.register-progress-track span{display:block;width:33.333%;height:100%;background:#2563eb;border-radius:20px;transition:width .25s ease}
+.register-step-dots{display:flex;justify-content:space-between;margin:13px 2px 0}
+.register-step-dot{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e8eef8;color:#64748b;font-size:12px;font-weight:700}
+.register-step-dot.active,.register-step-dot.completed{background:#2563eb;color:#fff}
+.register-step[hidden]{display:none!important}
+.register-step-title{margin:0 0 6px;color:#172554;font-size:20px;font-weight:700}
+.register-step-description{margin:0 0 19px;color:#64748b;font-size:13px;line-height:1.5}
+.register-step-actions{display:flex;gap:10px;margin-top:7px}
+.register-step-btn{width:100%;height:55px;border:0;border-radius:14px;background:#2563eb;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.register-step-btn.secondary{background:#eef2f7;color:#334155}
+.register-step-actions #registerBtn{flex:1}
+.register-step-actions [hidden]{display:none!important}
+.register-step-actions button:disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:480px){.register-body{padding:21px}.register-header{padding:29px 20px}.register-step-title{font-size:19px}}
+
 </style>
 
 <link rel="canonical" href="https://trsreseller.xyz/register/">
@@ -148,64 +169,58 @@ text-decoration:none;
 
 <div class="register-body">
 
-<input type="text" id="fullName" placeholder="Full Name">
-
-<input type="text" id="shopName" placeholder="Your Shop Name">
-
-<input type="url" id="facebookPage" placeholder="Facebook Page Link">
-
-<input type="url" id="website" placeholder="Website (Optional)">
-
-
-<input type="text" id="address" placeholder="Address">
-
-<input type="tel" id="phone" placeholder="Phone Number">
-
-<input type="email" id="email" placeholder="Email Address">
-
-<input type="password" id="password" placeholder="Password">
-
-<input type="password" id="confirmPassword" placeholder="Confirm Password">
-
-<label for="referralCode" style="display:block;margin:2px 0 8px;font-size:14px;font-weight:600;color:#374151;">
-Referral Code (Optional)
-</label>
-<input
-    type="text"
-    id="referralCode"
-    placeholder="Enter Referral Code (if any)"
-    maxlength="40"
-    autocomplete="off"
->
-
-<div class="agree-box">
-
-<input type="checkbox" id="agree">
-
-<span>
-I agree to the TRS Reseller Terms & Conditions
-</span>
-
+<div class="register-progress">
+    <div class="register-progress-top">
+        <span id="stepLabel">Step 1 of 3</span>
+        <span id="stepPercent">33%</span>
+    </div>
+    <div class="register-progress-track"><span id="stepProgressFill"></span></div>
+    <div class="register-step-dots">
+        <span class="register-step-dot active">1</span>
+        <span class="register-step-dot">2</span>
+        <span class="register-step-dot">3</span>
+    </div>
 </div>
 
-<button
-id="registerBtn"
-class="register-btn">
+<section class="register-step active" data-step="1">
+    <h2 class="register-step-title">Basic Information</h2>
+    <p class="register-step-description">আপনার ব্যবসা ও শপের তথ্য দিন।</p>
+    <input type="text" id="fullName" placeholder="Full Name" autocomplete="name">
+    <input type="text" id="shopName" placeholder="Your Shop Name">
+    <input type="url" id="facebookPage" placeholder="Facebook Page Link">
+    <input type="url" id="website" placeholder="Website (Optional)">
+</section>
 
-Create Reseller Account
+<section class="register-step" data-step="2" hidden>
+    <h2 class="register-step-title">Contact Information</h2>
+    <p class="register-step-description">আপনার যোগাযোগের তথ্য দিন।</p>
+    <input type="text" id="address" placeholder="Address" autocomplete="street-address">
+    <input type="tel" id="phone" placeholder="Phone Number" autocomplete="tel">
+    <input type="email" id="email" placeholder="Email Address" autocomplete="email">
+</section>
 
-</button>
+<section class="register-step" data-step="3" hidden>
+    <h2 class="register-step-title">Account Setup</h2>
+    <p class="register-step-description">আপনার অ্যাকাউন্টের জন্য Password সেট করুন।</p>
+    <input type="password" id="password" placeholder="Password" autocomplete="new-password">
+    <input type="password" id="confirmPassword" placeholder="Confirm Password" autocomplete="new-password">
+    <label for="referralCode" style="display:block;margin:2px 0 8px;font-size:14px;font-weight:600;color:#374151;">Referral Code (Optional)</label>
+    <input type="text" id="referralCode" placeholder="Enter Referral Code (if any)" maxlength="40" autocomplete="off">
+    <div class="agree-box">
+        <input type="checkbox" id="agree">
+        <span>I agree to the TRS Reseller Terms & Conditions</span>
+    </div>
+</section>
+
+<div class="register-step-actions">
+    <button type="button" id="previousStepBtn" class="register-step-btn secondary" hidden>Previous</button>
+    <button type="button" id="nextStepBtn" class="register-step-btn">Next <i class="fa-solid fa-arrow-right"></i></button>
+    <button type="button" id="registerBtn" class="register-btn" hidden>Create Reseller Account</button>
+</div>
 
 <div class="bottom-text">
-
-Already have a reseller account?
-
-<a href="/reseller-login/">
-
-Login
-
-</a>
-
+    Already have a reseller account?
+    <a href="/reseller-login/">Login</a>
 </div>
 
 </div>
@@ -223,7 +238,7 @@ Login
      RESELLER REGISTRATION
 ========================================= -->
 
-<script type="module" src="register.js?v=20261219-referral-option"></script>
+<script type="module" src="register.js?v=20261219-multistep-v1"></script>
 <script type="module" src="/main.js?v=20261218-official-social-icons"></script>
 
 </body>
