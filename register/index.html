@@ -149,6 +149,65 @@ text-decoration:none;
 .register-step-actions button:disabled{opacity:.65;cursor:not-allowed}
 @media(max-width:480px){.register-body{padding:21px}.register-header{padding:29px 20px}.register-step-title{font-size:19px}}
 
+
+
+/* FINAL STEP BUTTON — MOBILE WIDTH / ALIGNMENT FIX */
+.register-step-actions{
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    align-items:stretch;
+}
+.register-step-actions #registerBtn{
+    display:block;
+    flex:1 1 100%;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:55px;
+    min-height:55px;
+    margin:0;
+    padding:0 12px;
+    box-sizing:border-box;
+    border:0;
+    border-radius:14px;
+    background:#2563eb;
+    color:#fff;
+    font-family:Arial,sans-serif;
+    font-size:16px;
+    font-weight:700;
+    line-height:1.2;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    -webkit-appearance:none;
+    appearance:none;
+    box-shadow:none;
+    transform:none;
+}
+.register-step-actions #registerBtn:hover,
+.register-step-actions #registerBtn:active{
+    background:#1d4ed8;
+    color:#fff;
+    opacity:1;
+    transform:none;
+}
+.register-step-actions #registerBtn:disabled{
+    opacity:.7;
+    cursor:not-allowed;
+}
+@media(max-width:480px){
+    .register-step-actions{display:flex;flex-direction:column;gap:0}
+    .register-step-actions #registerBtn{
+        width:100%;
+        flex:0 0 55px;
+        height:55px;
+        min-height:55px;
+        font-size:15px;
+        border-radius:13px;
+    }
+}
+
 </style>
 
 <link rel="canonical" href="https://trsreseller.xyz/register/">
