@@ -29,6 +29,20 @@ const ADMIN_EMAIL =
 
 let adminAuthorized = false;
 
+const dashboardStatus = () => document.getElementById("dashboardDataStatus");
+if (dashboardStatus()) {
+  dashboardStatus().textContent = "Admin JavaScript চালু হয়েছে; Firebase Admin login যাচাই হচ্ছে...";
+  dashboardStatus().style.display = "block";
+}
+window.addEventListener("error", event => {
+  const box = dashboardStatus();
+  if (box) { box.textContent = "Admin JavaScript Error: " + (event.message || "Unknown script error"); box.style.display = "block"; }
+});
+window.addEventListener("unhandledrejection", event => {
+  const box = dashboardStatus();
+  if (box) { box.textContent = "Firebase/JavaScript Error: " + (event.reason?.code || event.reason?.message || String(event.reason)); box.style.display = "block"; }
+});
+
 
 // =====================================================
 // PERFORMANCE CACHE
@@ -2671,6 +2685,9 @@ onAuthStateChanged(
   auth,
   async (user) => {
 
+    const statusBox = dashboardStatus();
+    if (statusBox) { statusBox.textContent = "Firebase login পাওয়া গেছে; Admin পরিচয় যাচাই হচ্ছে..."; statusBox.style.display = "block"; }
+
     if (!user) {
 
       adminAuthorized =
@@ -2708,6 +2725,7 @@ onAuthStateChanged(
       "ADMIN AUTHORIZED:",
       user.email
     );
+    if (statusBox) { statusBox.textContent = "Admin login OK (" + user.uid + "); Firestore collections পড়া হচ্ছে..."; statusBox.style.display = "block"; }
 
 
     // -------------------------------------------------
@@ -2816,6 +2834,11 @@ onAuthStateChanged(
 
     }
 
+  },
+  error => {
+    console.error("Firebase Auth state error:", error);
+    const box = dashboardStatus();
+    if (box) { box.textContent = "Firebase Auth Error: " + (error?.code || error?.message || "Unknown error"); box.style.display = "block"; }
   }
 );
 
